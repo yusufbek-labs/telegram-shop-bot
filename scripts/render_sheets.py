@@ -108,7 +108,7 @@ async def run_demo() -> tuple[list[list], list[list]]:
         await s.tap(*c, "Confirm")
 
         await s.say(*c, "/catalog")
-        await s.tap(*c, "Home and Gifts")
+        await s.tap(*c, "Home and gifts")
         await s.tap(*c, "Add to cart", near="Gift Box")
         await s.tap(*c, "Cart")
         await s.tap(*c, "Checkout")

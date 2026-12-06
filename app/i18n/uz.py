@@ -23,10 +23,15 @@ TEXTS = {
     "btn_continue": "⬅️ Xaridni davom ettirish",
     "search_results": "<b>Qidiruv: {query}</b>\nTopildi: {count}. Ochish uchun mahsulotni bosing:",
     "search_more": "Birinchi {shown} tasi ko'rsatildi. Qolganini ko'rish uchun so'rovni aniqlashtiring.",
+    "btn_webapp": "🛍 Tanlash va buyurtma berish",
+    "webapp_hint": "Yozish maydoni ostidagi «🛍 Tanlash va buyurtma berish» tugmasi butun katalogni rasmlari bilan ochadi.",
+    "webapp_bad": "Do'kondan savatni o'qib bo'lmadi. Uni qayta oching.",
+    "webapp_skipped": "Ba'zi mahsulotlar endi mavjud emas, ular buyurtmadan olib tashlandi.",
+    "webapp_nothing": "Bu mahsulotlar endi mavjud emas. Do'konni qayta oching.",
     "help": (
         "<b>Qanday ishlaydi</b>\n"
-        "/start - asosiy menyu\n/catalog - mahsulotlarni ko'rish\n/search - mahsulot qidirish\n/cart - savatingiz\n"
-        "/orders - buyurtmalaringiz\n/language - tilni o'zgartirish\n/cancel - joriy amalni bekor qilish"
+        "/start - asosiy menyu\n/katalog - mahsulotlarni ko'rish\n/qidirish - mahsulot qidirish\n/savat - savatingiz\n"
+        "/buyurtmalarim - buyurtmalaringiz\n/til - tilni o'zgartirish\n/bekor - joriy amalni bekor qilish"
     ),
     "help_admin": (
         "\n\n<b>Admin</b>\n/orders - holat bo'yicha buyurtmalar\n/products - mahsulotlarni boshqarish\n"
@@ -46,7 +51,7 @@ TEXTS = {
     "cart_total": "<b>Jami: {total}</b>",
     "cart_cleared": "Savat tozalandi.",
     "search_prompt": "Nima qidiryapsiz? Mahsulot yoki kategoriya nomini yuboring.",
-    "search_invalid": "Qidirish uchun 2 dan 50 tagacha belgi yuboring (yoki /cancel).",
+    "search_invalid": "Qidirish uchun 2 dan 50 tagacha belgi yuboring (yoki /bekor).",
     "search_nothing": "«{query}» bo'yicha hech narsa topilmadi. Qisqaroq so'z bilan urinib ko'ring yoki katalogni oching.",
     # --- checkout ---
     "checkout_name": "Buyurtma (1/4)\nIsmingiz nima?",
@@ -58,9 +63,9 @@ TEXTS = {
     "payment_transfer": "🏦 O'tkazma orqali",
     "checkout_receipt": (
         "<b>O'tkazma orqali to'lov</b>\n\n{details}\n\nTo'lov summasi: <b>{total}</b>\n\n"
-        "So'ng to'lov chekining rasmi yoki PDF faylini shu chatga yuboring (yoki /cancel)."
+        "So'ng to'lov chekining rasmi yoki PDF faylini shu chatga yuboring (yoki /bekor)."
     ),
-    "receipt_invalid": "To'lov cheki rasm yoki PDF fayl ko'rinishida kerak. Iltimos, yuboring yoki /cancel.",
+    "receipt_invalid": "To'lov cheki rasm yoki PDF fayl ko'rinishida kerak. Iltimos, yuboring yoki /bekor.",
     "receipt_line": "\nChek: biriktirilgan",
     "checkout_summary": (
         "<b>Buyurtmani tasdiqlang</b>\n\n{items}\n\n<b>Jami: {total}</b>\n\n"
@@ -95,7 +100,7 @@ TEXTS = {
     "stale_button": "Bu tugma eskirgan. Iltimos, menyuni qayta oching.",
     "no_permission": "Buning uchun ruxsatingiz yo'q.",
     "error_generic": "Nimadir xato ketdi. Birozdan keyin qayta urinib ko'ring.",
-    "text_expected": "Iltimos, matnli xabar yuboring (yoki to'xtatish uchun /cancel).",
+    "text_expected": "Iltimos, matnli xabar yuboring (yoki to'xtatish uchun /bekor).",
     "demo_note": "ℹ️ Bu demo do'kon. Iltimos, haqiqiy shaxsiy ma'lumotlarni kiritmang.",
     "demo_owner_header": "Do'kon egasi mana bunday xabar oladi:",
     "demo_limit": "Demo cheklovi: kuniga ko'pi bilan {n} ta buyurtma. Ertaga qayta urinib ko'ring.",
@@ -170,7 +175,7 @@ TEXTS = {
         "<b>Statistika</b>\n\nBugun: {t_orders} ta buyurtma, {t_rev}\n"
         "Oxirgi 7 kun: {w_orders} ta buyurtma, {w_rev}\n\nBekor qilingan buyurtmalar hisobga olinmaydi."
     ),
-    "broadcast_ask": "{count} ta foydalanuvchiga yuboriladigan xabarni jo'nating (yoki /cancel).",
+    "broadcast_ask": "{count} ta foydalanuvchiga yuboriladigan xabarni jo'nating (yoki /bekor).",
     "broadcast_preview": "Ko'rinishi:\n\n{text}\n\nBu xabar {count} ta foydalanuvchiga yuborilsinmi?",
     "broadcast_started": "Tarqatish boshlandi. Tugagach xabar beraman.",
     "broadcast_done": "Tarqatish tugadi: yuborildi {sent}, botni bloklagan {blocked}, xato {failed}.",

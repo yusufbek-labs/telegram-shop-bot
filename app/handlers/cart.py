@@ -14,6 +14,7 @@ from app.handlers.catalog import last_card
 from app.handlers.common import swap
 from app.i18n import t
 from app.keyboards import customer as kb
+from app.menus import NAMES
 from app.services.cart import CartService
 
 router = Router(name="cart")
@@ -26,7 +27,7 @@ async def render_cart(event: Message | CallbackQuery, lang: str, session: AsyncS
     await swap(event, cart_text(lang, view, settings.currency), markup)
 
 
-@router.message(Command("cart"))
+@router.message(Command(*NAMES["cart"]))
 async def cmd_cart(message: Message, state: FSMContext, lang: str, session: AsyncSession, settings: Settings) -> None:
     await state.clear()
     await render_cart(message, lang, session, settings, message.from_user.id)

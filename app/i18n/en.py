@@ -23,10 +23,15 @@ TEXTS = {
     "btn_continue": "⬅️ Continue shopping",
     "search_results": "<b>Search: {query}</b>\nFound {count}. Tap a product to open it:",
     "search_more": "Showing the first {shown}. Narrow the search to see the rest.",
+    "btn_webapp": "🛍 Browse and order",
+    "webapp_hint": "The «🛍 Browse and order» button under the message box opens the whole catalog with photos.",
+    "webapp_bad": "Could not read the cart from the shop window. Please open it again.",
+    "webapp_skipped": "Some items are no longer available and were left out.",
+    "webapp_nothing": "Those items are no longer available. Please open the shop again.",
     "help": (
         "<b>How it works</b>\n"
         "/start - main menu\n/catalog - browse products\n/search - find a product\n/cart - your cart\n"
-        "/orders - your orders\n/language - change language\n/cancel - abort the current action"
+        "/myorders - your orders\n/language - change language\n/cancel - abort the current action"
     ),
     "help_admin": (
         "\n\n<b>Admin</b>\n/orders - orders by status\n/products - manage products\n"

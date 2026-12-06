@@ -92,8 +92,11 @@ async def test_menu_button_asks_for_a_query_then_searches(harness):
     menu = harness.sent_to(CUSTOMER_ID)[-1].reply_markup.inline_keyboard
     assert Menu(action="search").pack() in [b.callback_data for row in menu for b in row]
 
-    await harness.press(CUSTOMER_ID, Menu(action="search"))
-    assert harness.texts_to(CUSTOMER_ID)[-1] == EN["search_prompt"]
+    sent_before = len(harness.sent_to(CUSTOMER_ID))
+    for _ in range(3):  # tapping again and again must not pile up prompts and menus
+        await harness.press(CUSTOMER_ID, Menu(action="search"))
+    assert len(harness.sent_to(CUSTOMER_ID)) == sent_before
+    assert harness.edits()[-1].text == EN["search_prompt"]
     await harness.say(CUSTOMER_ID, "maple")
     assert "Maple Morning Candle" in " ".join(harness.texts_to(CUSTOMER_ID))
 

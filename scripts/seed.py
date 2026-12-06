@@ -37,7 +37,7 @@ DEFAULT_CATALOG = [
         ("Maple Morning Candle", "Warm maple and vanilla scent in a reusable glass jar.", 2100, pexels(5933684)),
         ("Travel Tin Candle", "Pocket-size 8-hour candle in a tin, linen scent.", 900, pexels(15503326)),
     ]),
-    ("Home and Gifts", "Дом и подарки", "Uy va sovg'alar", [
+    ("Home and gifts", "Дом и подарки", "Uy va sovg'alar", [
         ("Ceramic Tea Mug", "Stoneware mug, 300 ml, dishwasher safe.", 1600, pexels(12544793)),
         ("Linen Tea Towel", "Soft washed linen, 50 x 70 cm.", 1350, pexels(4794900)),
         ("Gift Box: Tea and Candle", "One tea of your choice plus a travel candle, wrapped.", 2800, pexels(34876378)),

@@ -11,6 +11,7 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
 from app import demo
+from app.api import start_api
 from app.bot import build_dispatcher
 from app.menus import set_commands
 from app.config import get_settings
@@ -51,8 +52,9 @@ async def run() -> int:
         await seed(sessionmaker, demo=True, catalog=settings.seed_catalog)  # only when the catalog is empty
     sheets = create_sheets(settings)
     dp = build_dispatcher(settings, sessionmaker, sheets)
-    sync_task = cleanup_task = None
+    sync_task = cleanup_task = api = None
     try:
+        api = await start_api(settings, sessionmaker)
         await set_commands(bot, settings)
         me = await bot.get_me()
         log.info("started as @%s, admins=%s", me.username, settings.admin_ids)
@@ -66,6 +68,8 @@ async def run() -> int:
             if task is not None:
                 task.cancel()
         demo.cancel_pending()
+        if api is not None:
+            await api.cleanup()
         if sheets is not None:
             await sheets.drain(timeout=15)
         await bot.session.close()

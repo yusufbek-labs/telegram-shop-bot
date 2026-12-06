@@ -11,6 +11,7 @@ from app.handlers import (
     fallback,
     search,
     start,
+    webapp,
 )
 
 
@@ -19,6 +20,7 @@ def build_router() -> Router:
     root = Router(name="root")
     root.include_routers(
         start.router,
+        webapp.router,  # before checkout: a cart from the window wins over any step
         catalog.router,
         search.router,
         cart.router,

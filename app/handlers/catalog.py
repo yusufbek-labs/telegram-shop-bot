@@ -13,6 +13,7 @@ from app.formatting import product_card
 from app.handlers.common import swap
 from app.i18n import t
 from app.keyboards import customer as kb
+from app.menus import NAMES
 from app.repositories import CatalogRepo
 from app.services.cart import CartService, ProductUnavailable
 
@@ -65,7 +66,7 @@ async def position_in_category(session: AsyncSession, cat_id: int, product_id: i
     return ids.index(product_id) if product_id in ids else fallback
 
 
-@router.message(Command("catalog"))
+@router.message(Command(*NAMES["catalog"]))
 async def cmd_catalog(message: Message, state: FSMContext, lang: str, session: AsyncSession) -> None:
     await state.clear()
     await _show_categories(message, lang, session)

@@ -21,7 +21,8 @@ A ready-to-run Telegram shop: customers browse a catalog, fill a cart and check 
 | Area | Included |
 |---|---|
 | Customer menu | `/start` main menu with inline buttons, help, "My orders" |
-| Catalog | Categories, product cards (name, price, description, one optional image: an uploaded photo or a URL) |
+| Catalog | Categories and one live product card per chat: flip with ◀️ ▶️, add and change the quantity on the card, the cart total right under it; cart, menu and categories reuse the same message, so the chat never fills up with cards |
+| Shop window | Optional Telegram Mini App (`webapp/`): a photo grid with category tabs, search, quantity steppers and a cart, in Telegram's colours; the cart goes back to the bot, which prices it from its own database and continues checkout in the chat. Hosted for free on GitHub Pages, see [webapp/README.md](webapp/README.md) |
 | Search | `/search` or the Search button: finds in-stock products by name or category name, any letter case, Cyrillic included; says so when nothing matches |
 | Cart | Add, remove, change quantity, running total, clear |
 | Checkout | Step-by-step form (name, phone, address, payment), summary and confirmation; cash or card on delivery, or bank transfer with a receipt upload (photo or PDF), see below |
@@ -34,7 +35,7 @@ A ready-to-run Telegram shop: customers browse a catalog, fill a cart and check 
 | Storage | SQLite (single file), money stored in integer cents; columns added in newer versions are added to an existing database on startup |
 
 ### Not included (by design, see [How to extend](#how-to-extend))
-Online card payments, stock counts, discounts, multiple shops, a web dashboard. Bank receipts are only collected and forwarded: the bot cannot tell whether a receipt is genuine or the amount matches, the admin checks it and confirms the order. A receipt cannot be added to an order after it is placed. FSM state is kept in memory, so a half-finished checkout is lost if the bot restarts (the cart and orders are safe in the database).
+Online card payments, stock counts, discounts, multiple shops, a web dashboard. The shop window shows the catalog as of its last export (`python -m scripts.export_webapp`); orders are always priced from the database. Bank receipts are only collected and forwarded: the bot cannot tell whether a receipt is genuine or the amount matches, the admin checks it and confirms the order. A receipt cannot be added to an order after it is placed. FSM state is kept in memory, so a half-finished checkout is lost if the bot restarts (the cart and orders are safe in the database).
 
 ---
 
@@ -204,6 +205,9 @@ Set in `.env` (copy `.env.example`):
 | `DEMO_MODE` | `false` | Public demo, see above |
 | `DEMO_MAX_ORDERS_PER_DAY` | `5` | Orders one visitor may place per day in demo mode |
 | `DEMO_STATUS_SECONDS` | `60` | Delay before a demo order moves to the next status; `0` disables it |
+| `WEBAPP_URL` | (empty) | The shop window's https address with `?shop=<name>`, e.g. `https://you.github.io/repo/?shop=myshop`; empty hides the "Browse and order" button. See [webapp/README.md](webapp/README.md) |
+| `API_PORT` | `0` | Local port for the cart API that lets the shop window and the chat share one cart; `0` turns it off |
+| `API_PUBLIC_URL` | (empty) | The https address that reaches `API_PORT` (a tunnel or a reverse proxy); the window gets it in its link. `python -m scripts.run_with_tunnel` sets both |
 
 Product names and descriptions are entered in one language by the admin; category names and all bot texts come in every bot language.
 

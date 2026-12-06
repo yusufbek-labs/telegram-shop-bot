@@ -12,8 +12,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.callbacks import Menu
 from app.config import Settings
 from app.handlers.catalog import position_in_category, render_card
+from app.handlers.common import swap
 from app.i18n import t
 from app.keyboards import customer as kb
+from app.menus import NAMES
 from app.services.catalog import search_products
 from app.services.money import format_money
 from app.services.validation import clean_query
@@ -55,7 +57,7 @@ async def _search(message: Message, query: str, state: FSMContext, lang: str, se
     await message.answer(text, reply_markup=kb.search_results(lang, shown, settings.currency))
 
 
-@router.message(Command("search"))
+@router.message(Command(*NAMES["search"]))
 async def cmd_search(message: Message, command: CommandObject, state: FSMContext, lang: str,
                      session: AsyncSession, settings: Settings) -> None:
     await state.clear()
@@ -67,8 +69,10 @@ async def cmd_search(message: Message, command: CommandObject, state: FSMContext
 
 @router.callback_query(Menu.filter(F.action == "search"))
 async def open_search(cb: CallbackQuery, state: FSMContext, lang: str) -> None:
+    """The button turns its own message into the prompt, so repeated taps leave no trail of menus."""
     await cb.answer()
-    await _ask(cb.message, state, lang)
+    await state.set_state(Search.query)
+    await swap(cb, t(lang, "search_prompt"), kb.back_to_menu(lang))
 
 
 @router.message(Search.query, TEXT)

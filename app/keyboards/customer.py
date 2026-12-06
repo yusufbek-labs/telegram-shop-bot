@@ -1,10 +1,18 @@
 from __future__ import annotations
 
 from aiogram.filters.callback_data import CallbackData
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton, ReplyKeyboardMarkup
+from aiogram.types import (
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    KeyboardButton,
+    ReplyKeyboardMarkup,
+    ReplyKeyboardRemove,
+    WebAppInfo,
+)
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from app.callbacks import Browse, CardAct, Cat, CartAct, Confirm, Item, Lang, Menu, Pay
+from app.config import Settings
 from app.db.models import Category, Product
 from app.i18n import t
 from app.services.cart import CartLine, CartView
@@ -118,6 +126,21 @@ def cart(lang: str, lines: list[CartLine], back: Browse | None = None) -> Inline
 
 def _buttons(*pairs):
     return [_btn(text, cb) for text, cb in pairs]
+
+
+def shop_keyboard(lang: str, url: str) -> ReplyKeyboardMarkup:
+    """The shop window button under the message box. Only a keyboard button lets the window send
+    the cart back to the bot (Telegram.WebApp.sendData), so it is not an inline button."""
+    return ReplyKeyboardMarkup(
+        keyboard=[[KeyboardButton(text=t(lang, "btn_webapp"), web_app=WebAppInfo(url=url))]],
+        resize_keyboard=True,
+        is_persistent=True,
+    )
+
+
+def resting_keyboard(lang: str, settings: Settings) -> ReplyKeyboardMarkup | ReplyKeyboardRemove:
+    """What sits under the message box when no step needs its own keyboard."""
+    return shop_keyboard(lang, settings.webapp_link(lang)) if settings.webapp_url else ReplyKeyboardRemove()
 
 
 def phone_request(lang: str) -> ReplyKeyboardMarkup:

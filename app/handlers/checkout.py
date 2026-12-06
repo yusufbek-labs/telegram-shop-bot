@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from aiogram import Bot, F, Router
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, Document, Message, ReplyKeyboardRemove
+from aiogram.types import CallbackQuery, Document, Message
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app import demo
@@ -32,6 +32,16 @@ log = logging.getLogger(__name__)
 router = Router(name="checkout")
 
 TEXT = F.text & ~F.text.startswith("/")
+
+
+async def begin_checkout(message: Message, state: FSMContext, lang: str, session: AsyncSession,
+                         settings: Settings, user_id: int) -> None:
+    """First checkout step as a new message: used when the shop window sends a ready cart."""
+    if await demo.limit_reached(session, settings, user_id):
+        await message.answer(t(lang, "demo_limit", n=settings.demo_max_orders_per_day))
+        return
+    await state.set_state(Checkout.name)
+    await message.answer(t(lang, "checkout_name"))
 
 
 @router.callback_query(CartAct.filter(F.action == "checkout"))
@@ -61,23 +71,24 @@ async def got_name(message: Message, state: FSMContext, lang: str) -> None:
 
 
 @router.message(Checkout.phone, F.contact)
-async def got_contact(message: Message, state: FSMContext, lang: str) -> None:
-    await _save_phone(message, state, lang, message.contact.phone_number)
+async def got_contact(message: Message, state: FSMContext, lang: str, settings: Settings) -> None:
+    await _save_phone(message, state, lang, settings, message.contact.phone_number)
 
 
 @router.message(Checkout.phone, TEXT)
-async def got_phone_text(message: Message, state: FSMContext, lang: str) -> None:
-    await _save_phone(message, state, lang, message.text)
+async def got_phone_text(message: Message, state: FSMContext, lang: str, settings: Settings) -> None:
+    await _save_phone(message, state, lang, settings, message.text)
 
 
-async def _save_phone(message: Message, state: FSMContext, lang: str, raw: str) -> None:
+async def _save_phone(message: Message, state: FSMContext, lang: str, settings: Settings, raw: str) -> None:
     phone = clean_phone(raw)
     if phone is None:
         await message.answer(t(lang, "invalid_phone"))
         return
     await state.update_data(phone=phone)
     await state.set_state(Checkout.address)
-    await message.answer(t(lang, "checkout_address"), reply_markup=ReplyKeyboardRemove())
+    # the phone button goes away; the shop window button (if any) comes back
+    await message.answer(t(lang, "checkout_address"), reply_markup=kb.resting_keyboard(lang, settings))
 
 
 @router.message(Checkout.address, TEXT)

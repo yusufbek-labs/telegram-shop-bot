@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import os
+import re
 from functools import lru_cache
 from typing import Annotated
+from urllib.parse import parse_qs, quote, urlsplit
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -52,6 +54,14 @@ class Settings(BaseSettings):
     demo_max_orders_per_day: int = Field(default=5, ge=1)
     # Seconds until a visitor's new order moves to the next status by itself; 0 turns it off.
     demo_status_seconds: int = Field(default=60, ge=0)
+    # Shop window (Telegram Mini App): its https address with ?shop=<name>, e.g. on GitHub Pages.
+    # Empty turns the "Browse and order" button off. See webapp/README.md.
+    webapp_url: str = ""
+    # Cart API, so the window and the chat share one cart (app/api.py). The bot listens on
+    # 127.0.0.1:API_PORT (0 turns it off); API_PUBLIC_URL is the https address that reaches that port
+    # through a tunnel or a reverse proxy. Without it the window keeps its own cart until checkout.
+    api_port: int = Field(default=0, ge=0, le=65535)
+    api_public_url: str = ""
 
     @field_validator("admin_ids", mode="before")
     @classmethod
@@ -97,6 +107,43 @@ class Settings(BaseSettings):
         if value not in ("default", "bakery_uz"):
             raise ValueError("SEED_CATALOG must be default or bakery_uz")
         return value
+
+    @field_validator("webapp_url")
+    @classmethod
+    def _check_webapp_url(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            return value
+        parts = urlsplit(value)
+        shop = parse_qs(parts.query).get("shop", [""])[0]
+        if parts.scheme != "https" or not parts.netloc or any(c in value for c in "<>\"' "):
+            raise ValueError("WEBAPP_URL must be an https:// address (Telegram opens only https pages)")
+        if not re.fullmatch(r"[a-z0-9_-]{1,32}", shop):
+            raise ValueError("WEBAPP_URL needs ?shop=<name> (lowercase letters, digits, - or _)")
+        return value
+
+    @field_validator("api_public_url")
+    @classmethod
+    def _check_api_url(cls, value: str) -> str:
+        value = value.strip().rstrip("/")
+        if not value:
+            return value
+        parts = urlsplit(value)
+        if (parts.scheme != "https" or not re.fullmatch(r"[A-Za-z0-9.-]+(:\d{1,5})?", parts.netloc)
+                or parts.path or parts.query or parts.fragment):
+            raise ValueError("API_PUBLIC_URL must be a bare https:// address, e.g. https://api.example.com")
+        return value
+
+    @property
+    def webapp_shop(self) -> str:
+        """The catalog name inside WEBAPP_URL: webapp/catalogs/<shop>.json."""
+        return parse_qs(urlsplit(self.webapp_url).query).get("shop", [""])[0]
+
+    def webapp_link(self, lang: str) -> str:
+        """The address the button opens: the language travels along so the window matches the chat,
+        and the cart API's address when there is one."""
+        link = f"{self.webapp_url}&lang={lang}"
+        return f"{link}&api={quote(self.api_public_url, safe='')}" if self.api_public_url else link
 
     @property
     def currency(self) -> Currency:
