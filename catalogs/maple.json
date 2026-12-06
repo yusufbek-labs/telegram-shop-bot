@@ -1,0 +1,120 @@
+{
+ "shop": "maple",
+ "name": "Maple & Pine Goods",
+ "language": "en",
+ "currency": {
+  "symbol": "$",
+  "decimals": 2,
+  "after": false
+ },
+ "categories": [
+  {
+   "id": 1,
+   "name": {
+    "en": "Tea",
+    "ru": "Чай",
+    "uz": "Choy"
+   }
+  },
+  {
+   "id": 2,
+   "name": {
+    "en": "Candles",
+    "ru": "Свечи",
+    "uz": "Shamlar"
+   }
+  },
+  {
+   "id": 3,
+   "name": {
+    "en": "Home and Gifts",
+    "ru": "Дом и подарки",
+    "uz": "Uy va sovg'alar"
+   }
+  }
+ ],
+ "products": [
+  {
+   "id": 1,
+   "category": 1,
+   "name": "Alpine Green Tea, 100 g",
+   "description": "Light, grassy green tea with a clean finish. Loose leaf.",
+   "price": 1250,
+   "image": "https://images.pexels.com/photos/4390014/pexels-photo-4390014.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
+   "thumb": "https://images.pexels.com/photos/4390014/pexels-photo-4390014.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+  },
+  {
+   "id": 2,
+   "category": 1,
+   "name": "Smoked Black Tea, 100 g",
+   "description": "Dark, malty black tea with a gentle campfire note.",
+   "price": 1400,
+   "image": "https://images.pexels.com/photos/17751258/pexels-photo-17751258.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
+   "thumb": "https://images.pexels.com/photos/17751258/pexels-photo-17751258.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+  },
+  {
+   "id": 3,
+   "category": 1,
+   "name": "Mint and Lemon Blend, 80 g",
+   "description": "Caffeine-free herbal blend, great iced in summer.",
+   "price": 1100,
+   "image": "https://images.pexels.com/photos/5648017/pexels-photo-5648017.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
+   "thumb": "https://images.pexels.com/photos/5648017/pexels-photo-5648017.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+  },
+  {
+   "id": 4,
+   "category": 2,
+   "name": "Pine Forest Candle",
+   "description": "Hand-poured soy wax candle, 40 hours burn time.",
+   "price": 1900,
+   "image": "https://images.pexels.com/photos/19578034/pexels-photo-19578034.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
+   "thumb": "https://images.pexels.com/photos/19578034/pexels-photo-19578034.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+  },
+  {
+   "id": 5,
+   "category": 2,
+   "name": "Maple Morning Candle",
+   "description": "Warm maple and vanilla scent in a reusable glass jar.",
+   "price": 2100,
+   "image": "https://images.pexels.com/photos/5933684/pexels-photo-5933684.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
+   "thumb": "https://images.pexels.com/photos/5933684/pexels-photo-5933684.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+  },
+  {
+   "id": 6,
+   "category": 2,
+   "name": "Travel Tin Candle",
+   "description": "Pocket-size 8-hour candle in a tin, linen scent.",
+   "price": 900,
+   "image": "https://images.pexels.com/photos/15503326/pexels-photo-15503326.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
+   "thumb": "https://images.pexels.com/photos/15503326/pexels-photo-15503326.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+  },
+  {
+   "id": 7,
+   "category": 3,
+   "name": "Ceramic Tea Mug",
+   "description": "Stoneware mug, 300 ml, dishwasher safe.",
+   "price": 1600,
+   "image": "https://images.pexels.com/photos/12544793/pexels-photo-12544793.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
+   "thumb": "https://images.pexels.com/photos/12544793/pexels-photo-12544793.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+  },
+  {
+   "id": 8,
+   "category": 3,
+   "name": "Linen Tea Towel",
+   "description": "Soft washed linen, 50 x 70 cm.",
+   "price": 1350,
+   "image": "https://images.pexels.com/photos/4794900/pexels-photo-4794900.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
+   "thumb": "https://images.pexels.com/photos/4794900/pexels-photo-4794900.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+  },
+  {
+   "id": 9,
+   "category": 3,
+   "name": "Gift Box: Tea and Candle",
+   "description": "One tea of your choice plus a travel candle, wrapped.",
+   "price": 2800,
+   "image": "https://images.pexels.com/photos/34876378/pexels-photo-34876378.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
+   "thumb": "https://images.pexels.com/photos/34876378/pexels-photo-34876378.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+  }
+ ],
+ "version": "f95bf566b5"
+}

@@ -1,0 +1,58 @@
+# Shop window (Telegram Mini App)
+
+A static page that shows the bot's catalog as a photo grid: category tabs, search, quantity steppers,
+a cart and Telegram's own main button ("Cart · total", then "Place order"). It follows the user's Telegram
+theme (light or dark) and language, and gives a light vibration on taps.
+
+How an order flows:
+
+1. The bot puts an "🛍 Open the shop" button under the message box (`/start`). It is a keyboard button
+   on purpose: only windows opened that way may send data back to the bot.
+2. The customer fills the cart in the window and taps "Place order". The window sends only product ids
+   and quantities (`Telegram.WebApp.sendData`) and closes.
+3. The bot checks that data strictly, prices every line from its own database, replaces the customer's
+   cart with it and asks for name, phone and address in the chat, as usual.
+
+Nothing in the window can change a price: an edited copy of the page still pays database prices.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html`, `style.css`, `app.js` | The page. No build step, no dependencies besides Telegram's `telegram-web-app.js` |
+| `catalogs/<shop>.json` | The catalog for one bot, written by `python -m scripts.export_webapp` |
+| `img/<shop>/` | Product photos that the admin uploaded to the bot (Telegram file ids cannot be shown on the web) |
+
+## Set up
+
+1. In the bot's `.env`, set `WEBAPP_URL` to the page address with the catalog name:
+   `WEBAPP_URL=https://<user>.github.io/<repo>/?shop=myshop`
+2. Export the catalog: `python -m scripts.export_webapp` (with `ENV_FILE=...` for a second bot).
+3. Publish the `webapp` folder (below) and restart the bot.
+
+After changing products or prices in the bot, run the export again and republish. Until then the window
+shows the old catalog, but orders are still priced from the database and hidden products are left out.
+
+## Publish on GitHub Pages (free)
+
+The page lives on a `gh-pages` branch that holds only the contents of this folder:
+
+```bash
+git worktree add ../shop-pages gh-pages          # first time: git worktree add --orphan -b gh-pages ../shop-pages
+cp -r webapp/* ../shop-pages/ && touch ../shop-pages/.nojekyll
+cd ../shop-pages && git add -A && git commit -m "Update the shop window" && git push origin gh-pages
+```
+
+Turn Pages on once: repository Settings → Pages → Deploy from a branch → `gh-pages`, `/ (root)`.
+The page appears at `https://<user>.github.io/<repo>/` within a minute or two.
+
+When `app.js` or `style.css` change, bump the `?v=` number in `index.html` so Telegram does not keep an old copy.
+
+## Try it in a browser
+
+```bash
+python -m http.server 8765 --directory webapp
+```
+
+Open `http://localhost:8765/?shop=myshop&lang=ru`. Outside Telegram the page draws its own button in place
+of Telegram's main button and shows the data it would send instead of sending it.
