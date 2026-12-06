@@ -35,7 +35,7 @@ _background: set[asyncio.Task] = set()
 async def cmd_stats(message: Message, state: FSMContext, lang: str, session: AsyncSession, settings: Settings) -> None:
     await state.clear()
     s = await StatsService(session, settings.timezone).compute()
-    sym = settings.currency_symbol
+    sym = settings.currency
     await message.answer(
         t(lang, "stats", t_orders=s.today_orders, t_rev=format_money(s.today_revenue_cents, sym),
           w_orders=s.week_orders, w_rev=format_money(s.week_revenue_cents, sym))

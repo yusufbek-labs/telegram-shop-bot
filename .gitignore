@@ -3,6 +3,10 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
+.env.*
+!.env.example
+*service-account*.json
+credentials*.json
 data/*
 !data/.gitkeep
 *.db

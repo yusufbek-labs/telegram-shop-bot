@@ -21,7 +21,7 @@ router = Router(name="cart")
 async def render_cart(event: Message | CallbackQuery, lang: str, session: AsyncSession, settings: Settings,
                       user_id: int, answer: bool = True) -> None:
     view = await CartService(session).view(user_id)
-    await show(event, cart_text(lang, view, settings.currency_symbol), kb.cart(lang, view.lines), answer=answer)
+    await show(event, cart_text(lang, view, settings.currency), kb.cart(lang, view.lines), answer=answer)
 
 
 @router.message(Command("cart"))

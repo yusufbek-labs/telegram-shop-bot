@@ -115,5 +115,6 @@ def languages() -> InlineKeyboardMarkup:
     b = InlineKeyboardBuilder()
     b.button(text="🇬🇧 English", callback_data=Lang(code="en"))
     b.button(text="🇷🇺 Русский", callback_data=Lang(code="ru"))
-    b.adjust(2, repeat=True)
+    b.button(text="🇺🇿 O'zbekcha", callback_data=Lang(code="uz"))
+    b.adjust(1, repeat=True)
     return b.as_markup()

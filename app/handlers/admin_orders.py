@@ -44,7 +44,7 @@ async def _show_list(event, lang: str, session: AsyncSession, settings: Settings
     await show(
         event,
         t(lang, "admin_orders_list", status=label, count=len(orders)),
-        akb.orders_list(lang, orders, settings.currency_symbol),
+        akb.orders_list(lang, orders, settings.currency),
     )
 
 
@@ -78,7 +78,7 @@ async def open_order(cb: CallbackQuery, callback_data: OrderOpen, lang: str, ses
     if order is None:
         await cb.answer(t(lang, "order_not_found"), show_alert=True)
         return
-    await show(cb, order_card(lang, order, settings.currency_symbol), akb.order_actions(lang, order))
+    await show(cb, order_card(lang, order, settings.currency), akb.order_actions(lang, order))
 
 
 @router.callback_query(OrderReceipt.filter())
@@ -113,13 +113,13 @@ async def change_status(cb: CallbackQuery, callback_data: OrderStatusCb, lang: s
         await cb.answer(t(lang, "status_not_allowed"), show_alert=True)
         current = await OrderRepo(session).get(callback_data.order_id)
         if current is not None:
-            await show(cb, order_card(lang, current, settings.currency_symbol), akb.order_actions(lang, current),
+            await show(cb, order_card(lang, current, settings.currency), akb.order_actions(lang, current),
                        answer=False)
         return
 
     log.info("order %s -> %s by admin %s", order.id, order.status, cb.from_user.id)
     await cb.answer(t(lang, "status_changed", id=order.id, status=status_label(lang, order.status)))
-    await show(cb, order_card(lang, order, settings.currency_symbol), akb.order_actions(lang, order), answer=False)
+    await show(cb, order_card(lang, order, settings.currency), akb.order_actions(lang, order), answer=False)
     if sheets is not None:
         sheets.order_status_changed(order.id, order.status)
     await notify_customer_status(bot, session, order)

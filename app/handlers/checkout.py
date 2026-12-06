@@ -1,7 +1,9 @@
 """Checkout FSM: name -> phone -> address -> payment -> (bank receipt) -> confirmation."""
 from __future__ import annotations
 
+import asyncio
 import logging
+import os
 from html import escape
 from typing import TYPE_CHECKING
 
@@ -19,7 +21,7 @@ from app.i18n import t
 from app.keyboards import customer as kb
 from app.services.cart import CartService, CartView
 from app.services.money import format_money
-from app.services.orders import CheckoutData, CartChangedError, EmptyCartError, OrderService
+from app.services.orders import PAYMENT_METHODS, CheckoutData, CartChangedError, EmptyCartError, OrderService
 from app.services.validation import clean_address, clean_name, clean_phone
 from app.states import Checkout
 
@@ -93,6 +95,9 @@ async def got_address(message: Message, state: FSMContext, lang: str, settings: 
 async def got_payment(cb: CallbackQuery, callback_data: Pay, state: FSMContext, lang: str,
                       session: AsyncSession, settings: Settings) -> None:
     method = callback_data.method
+    if method not in PAYMENT_METHODS:  # forged button
+        await cb.answer(t(lang, "stale_button"), show_alert=True)
+        return
     if method == "transfer" and not settings.payment_details:  # option switched off since the button was sent
         await cb.answer(t(lang, "stale_button"), show_alert=True)
         return
@@ -103,7 +108,7 @@ async def got_payment(cb: CallbackQuery, callback_data: Pay, state: FSMContext, 
     if method == "transfer":
         await state.set_state(Checkout.receipt)
         await show(cb, t(lang, "checkout_receipt", details=escape(settings.payment_details),
-                         total=format_money(view.total_cents, settings.currency_symbol)))
+                         total=format_money(view.total_cents, settings.currency)))
         return
     await _show_summary(cb, view, state, lang, settings)
 
@@ -119,14 +124,19 @@ async def _cart_view(event: Message | CallbackQuery, state: FSMContext, lang: st
     return view
 
 
+def _cart_signature(view: CartView) -> list[list[int]]:
+    return [[line.product_id, line.quantity, line.unit_price_cents] for line in view.lines]
+
+
 async def _show_summary(event: Message | CallbackQuery, view: CartView, state: FSMContext, lang: str,
                         settings: Settings) -> None:
     data = await state.get_data()
+    await state.update_data(summary=_cart_signature(view))
     await state.set_state(Checkout.confirm)
     summary = t(
         lang, "checkout_summary",
-        items=lines_text(lang, view.lines, settings.currency_symbol),
-        total=format_money(view.total_cents, settings.currency_symbol),
+        items=lines_text(lang, view.lines, settings.currency),
+        total=format_money(view.total_cents, settings.currency),
         name=escape(data["name"]), phone=escape(data["phone"]), address=escape(data["address"]),
         payment=payment_label(lang, data["payment"]),
         receipt=receipt_line(lang, bool(data.get("receipt_file_id"))),
@@ -134,9 +144,23 @@ async def _show_summary(event: Message | CallbackQuery, view: CartView, state: F
     await show(event, summary, kb.confirm(lang, "checkout"))
 
 
+RECEIPT_MAX_BYTES = 10 * 1024 * 1024
+PDF_EXTENSIONS = {"", ".pdf"}
+IMAGE_EXTENSIONS = {"", ".jpg", ".jpeg", ".png", ".webp", ".heic"}
+
+
 def _is_receipt_document(document: Document) -> bool:
+    """A PDF or an image of sane size. The MIME type comes from the sender's client and can be faked,
+    so the file name must agree with it (no "receipt.pdf.exe" reaches the shop owner)."""
+    if document.file_size and document.file_size > RECEIPT_MAX_BYTES:
+        return False
     mime = document.mime_type or ""
-    return mime == "application/pdf" or mime.startswith("image/")
+    ext = os.path.splitext(document.file_name or "")[1].lower()
+    if mime == "application/pdf":
+        return ext in PDF_EXTENSIONS
+    if mime.startswith("image/") and mime != "image/svg+xml":
+        return ext in IMAGE_EXTENSIONS
+    return False
 
 
 async def _save_receipt(message: Message, file_id: str, kind: str, state: FSMContext, lang: str,
@@ -168,10 +192,29 @@ async def wrong_receipt(message: Message, lang: str) -> None:
     await message.answer(t(lang, "receipt_invalid"))
 
 
+_confirm_locks: dict[int, asyncio.Lock] = {}
+
+
 @router.callback_query(Checkout.confirm, Confirm.filter(F.ctx == "checkout"))
 async def confirm_order(cb: CallbackQuery, callback_data: Confirm, state: FSMContext, lang: str,
                         session: AsyncSession, settings: Settings, bot: Bot,
                         sessionmaker: async_sessionmaker[AsyncSession], sheets: SheetsSync | None = None) -> None:
+    # Two quick taps on Confirm must not create two orders (or slip past the demo limit).
+    lock = _confirm_locks.setdefault(cb.from_user.id, asyncio.Lock())
+    try:
+        async with lock:
+            if await state.get_state() != Checkout.confirm.state:  # the other tap already finished
+                await cb.answer()
+                return
+            await _confirm_order(cb, callback_data, state, lang, session, settings, bot, sessionmaker, sheets)
+    finally:
+        if not lock.locked():
+            _confirm_locks.pop(cb.from_user.id, None)
+
+
+async def _confirm_order(cb: CallbackQuery, callback_data: Confirm, state: FSMContext, lang: str,
+                         session: AsyncSession, settings: Settings, bot: Bot,
+                         sessionmaker: async_sessionmaker[AsyncSession], sheets: SheetsSync | None) -> None:
     if not callback_data.ok:
         await state.clear()
         await show(cb, t(lang, "checkout_cancelled"), kb.main_menu(lang))
@@ -181,6 +224,11 @@ async def confirm_order(cb: CallbackQuery, callback_data: Confirm, state: FSMCon
         await show(cb, t(lang, "demo_limit", n=settings.demo_max_orders_per_day), kb.back_to_menu(lang))
         return
     data = await state.get_data()
+    current = await CartService(session).view(cb.from_user.id)
+    if _cart_signature(current) != data.get("summary"):  # cart changed after the summary was shown
+        await state.clear()
+        await show(cb, t(lang, "cart_changed"), kb.back_to_menu(lang))
+        return
     try:
         order = await OrderService(session).checkout(
             cb.from_user.id,
@@ -194,14 +242,18 @@ async def confirm_order(cb: CallbackQuery, callback_data: Confirm, state: FSMCon
     await state.clear()
     await show(
         cb,
-        t(lang, "order_placed", id=order.id, total=format_money(order.total_cents, settings.currency_symbol)),
+        t(lang, "order_placed", id=order.id, total=format_money(order.total_cents, settings.currency)),
         kb.main_menu(lang),
     )
     await session.commit()  # persist before admins can tap status buttons
     log.info("order %s placed by %s total=%s", order.id, cb.from_user.id, order.total_cents)
     if sheets is not None:
         sheets.order_created(order)
-    await notify_admins_new_order(bot, session, settings, order)
+    visitor = settings.demo_mode and cb.from_user.id not in settings.admin_ids
+    if not visitor:
+        await notify_admins_new_order(bot, session, settings, order)
+    elif demo.take_owner_notice():
+        await notify_admins_new_order(bot, session, settings, order, with_receipt=False)
     if settings.demo_mode:
         if cb.from_user.id not in settings.admin_ids:
             await send_order_card(bot, cb.from_user.id, lang, settings, order, header=t(lang, "demo_owner_header"))

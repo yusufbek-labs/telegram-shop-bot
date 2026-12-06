@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sqlalchemy import inspect
+from sqlalchemy import event, inspect
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
@@ -15,6 +15,18 @@ def create_engine_and_sessionmaker(db_url: str) -> tuple[AsyncEngine, async_sess
         path = db_url.split("///", 1)[-1]
         Path(path).parent.mkdir(parents=True, exist_ok=True)
     engine = create_async_engine(db_url)
+    if db_url.startswith("sqlite"):
+        file_db = ":memory:" not in db_url
+
+        @event.listens_for(engine.sync_engine, "connect")
+        def _sqlite_pragmas(dbapi_conn, _record) -> None:
+            # WAL lets readers work while one update writes; busy_timeout makes writers queue instead of failing.
+            cursor = dbapi_conn.cursor()
+            if file_db:
+                cursor.execute("PRAGMA journal_mode=WAL")
+            cursor.execute("PRAGMA busy_timeout=10000")
+            cursor.close()
+
     return engine, async_sessionmaker(engine, expire_on_commit=False)
 
 

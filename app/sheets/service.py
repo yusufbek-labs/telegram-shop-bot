@@ -172,7 +172,7 @@ def _cell(row: list[str], col: int) -> str:
 def _order_id(text: str) -> int | None:
     try:
         return int(float(text))  # a sheet may hand integers back as "5.0"
-    except ValueError:
+    except (ValueError, OverflowError):
         return None
 
 

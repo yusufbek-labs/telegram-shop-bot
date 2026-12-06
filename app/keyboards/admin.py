@@ -22,7 +22,7 @@ from app.callbacks import (
 from app.db.models import Category, Order, Product
 from app.formatting import status_label
 from app.i18n import t
-from app.services.money import format_money
+from app.services.money import Currency, format_money
 from app.services.orders import STATUSES, allowed_next
 
 
@@ -46,7 +46,7 @@ def orders_filter(lang: str) -> InlineKeyboardMarkup:
     return b.as_markup()
 
 
-def orders_list(lang: str, orders: list[Order], symbol: str) -> InlineKeyboardMarkup:
+def orders_list(lang: str, orders: list[Order], symbol: Currency | str) -> InlineKeyboardMarkup:
     b = InlineKeyboardBuilder()
     for o in orders:
         label = t(lang, "order_line", id=o.id, status=status_label(lang, o.status), total=format_money(o.total_cents, symbol))
@@ -56,7 +56,7 @@ def orders_list(lang: str, orders: list[Order], symbol: str) -> InlineKeyboardMa
     return b.as_markup()
 
 
-def products_admin(lang: str, products: list[Product], symbol: str) -> InlineKeyboardMarkup:
+def products_admin(lang: str, products: list[Product], symbol: Currency | str) -> InlineKeyboardMarkup:
     b = InlineKeyboardBuilder()
     for p in products:
         mark = "🟢" if p.is_active else "🔴"

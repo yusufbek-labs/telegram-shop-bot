@@ -9,10 +9,10 @@ from app.config import Settings
 from app.db.models import Order, User
 from app.repositories import CatalogRepo
 from app.services.broadcast import RateLimiter, broadcast
-from app.services.money import format_money, parse_price
+from app.services.money import Currency, format_money, parse_price
 from app.services.stats import StatsService, period_starts
 from app.services.validation import clean_address, clean_name, clean_phone, clean_query, clean_url
-from scripts.seed import seed
+from scripts.seed import CATALOGS, seed
 
 
 class FakeClock:
@@ -127,6 +127,38 @@ async def test_stats_today_week_and_cancelled_excluded(sessionmaker):
 @pytest.mark.parametrize("cents,text", [(0, "$0.00"), (5, "$0.05"), (1250, "$12.50"), (123456, "$1234.56")])
 def test_format_money(cents, text):
     assert format_money(cents) == text
+
+
+SOM = Currency("so'm", decimals=0, after=True)
+
+
+@pytest.mark.parametrize("cents,text", [(0, "0 so'm"), (4_500_000, "45 000 so'm"),
+                                        (16_000_000, "160 000 so'm"),
+                                        (123_456_789, "1 234 568 so'm")])
+def test_format_money_whole_unit_currency(cents, text):
+    assert format_money(cents, SOM) == text
+
+
+def test_settings_build_the_currency():
+    settings = Settings(_env_file=None, bot_token="x", currency_symbol="so'm", currency_decimals=0, currency_after=True)
+    assert format_money(4_500_000, settings.currency) == "45 000 so'm"
+    assert format_money(1250, Settings(_env_file=None, bot_token="x").currency) == "$12.50"
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, bot_token="x", currency_decimals=1)
+
+
+def test_parse_price_accepts_large_whole_unit_prices():
+    assert parse_price("450 000") == 45_000_000
+    assert parse_price("2500000") == 250_000_000
+
+
+@pytest.mark.parametrize("name", sorted(CATALOGS))
+async def test_every_seed_catalog_loads_with_uzbek_category_names(sessionmaker, name):
+    created = await seed(sessionmaker, catalog=name)
+    assert created == sum(len(products) for *_, products in CATALOGS[name])
+    async with sessionmaker() as s:
+        cats = await CatalogRepo(s).categories()
+    assert cats and all(c.name_uz for c in cats)
 
 
 @pytest.mark.parametrize("raw,cents", [("12.5", 1250), ("12,50", 1250), (" 7 ", 700), ("0.99", 99)])

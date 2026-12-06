@@ -43,7 +43,7 @@ async def _search(message: Message, query: str, state: FSMContext, lang: str, se
         await message.answer(t(lang, "search_nothing", query=safe_query), reply_markup=kb.after_search(lang))
         return
     await message.answer(t(lang, "search_header", query=safe_query, count=len(found)))
-    await send_product_cards(message, lang, shown, settings.currency_symbol)
+    await send_product_cards(message, lang, shown, settings.currency)
     if len(found) > len(shown):
         footer = t(lang, "search_footer_more", query=safe_query, shown=len(shown), count=len(found))
     else:

@@ -6,7 +6,7 @@ from html import escape
 from app.db.models import Order, Product
 from app.i18n import t
 from app.services.cart import CartLine, CartView
-from app.services.money import format_money
+from app.services.money import Currency, format_money
 
 
 def status_label(lang: str, status: str) -> str:
@@ -21,14 +21,14 @@ def receipt_line(lang: str, attached: bool) -> str:
     return t(lang, "receipt_line") if attached else ""
 
 
-def lines_text(lang: str, lines: list[CartLine], symbol: str) -> str:
+def lines_text(lang: str, lines: list[CartLine], symbol: Currency | str) -> str:
     return "\n".join(
         t(lang, "cart_line", name=escape(line.name), qty=line.quantity, sum=format_money(line.subtotal_cents, symbol))
         for line in lines
     )
 
 
-def cart_text(lang: str, view: CartView, symbol: str) -> str:
+def cart_text(lang: str, view: CartView, symbol: Currency | str) -> str:
     if view.is_empty:
         return f"{t(lang, 'cart_title')}\n\n{t(lang, 'cart_empty')}"
     return (
@@ -37,7 +37,7 @@ def cart_text(lang: str, view: CartView, symbol: str) -> str:
     )
 
 
-def product_card(lang: str, product: Product, symbol: str) -> str:
+def product_card(lang: str, product: Product, symbol: Currency | str) -> str:
     return t(
         lang,
         "product_card",
@@ -47,14 +47,14 @@ def product_card(lang: str, product: Product, symbol: str) -> str:
     )
 
 
-def order_items_text(order: Order, symbol: str) -> str:
+def order_items_text(order: Order, symbol: Currency | str) -> str:
     return "\n".join(
         f"- {escape(i.name)} × {i.quantity} = {format_money(i.unit_price_cents * i.quantity, symbol)}"
         for i in order.items
     )
 
 
-def order_card(lang: str, order: Order, symbol: str) -> str:
+def order_card(lang: str, order: Order, symbol: Currency | str) -> str:
     return t(
         lang,
         "admin_order_card",

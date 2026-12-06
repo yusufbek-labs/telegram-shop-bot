@@ -4,16 +4,17 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
-from aiogram import Bot, Dispatcher
+from aiogram import Bot, Dispatcher, F
+from aiogram.enums import ChatType
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.fsm.storage.memory import MemoryStorage
-from aiogram.types import BotCommand, BotCommandScopeChat, ErrorEvent
+from aiogram.types import BotCommand, BotCommandScopeChat, ChatMemberUpdated, ErrorEvent
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.config import Settings
 from app.handlers import build_router
 from app.i18n import t
-from app.middlewares import DbMiddleware
+from app.middlewares import DbMiddleware, ThrottleMiddleware
 
 if TYPE_CHECKING:
     from app.sheets import SheetsSync
@@ -25,7 +26,12 @@ def build_dispatcher(settings: Settings, sessionmaker: async_sessionmaker[AsyncS
                      sheets: SheetsSync | None = None) -> Dispatcher:
     # Extra kwargs become workflow data, injectable into handlers by name.
     dp = Dispatcher(storage=MemoryStorage(), settings=settings, sessionmaker=sessionmaker, sheets=sheets)
-    dp.update.outer_middleware(DbMiddleware(sessionmaker))
+    dp.update.outer_middleware(ThrottleMiddleware(settings.flood_per_minute, exempt=settings.admin_ids))
+    dp.update.outer_middleware(DbMiddleware(sessionmaker, settings.default_language))
+    # The shop works in private chats only: in a group, order details would be visible to everyone.
+    dp.message.filter(F.chat.type == ChatType.PRIVATE)
+    dp.callback_query.filter(F.message.chat.type == ChatType.PRIVATE)
+    dp.my_chat_member.register(_leave_group, F.chat.type != ChatType.PRIVATE)
     dp.include_router(build_router())
 
     @dp.errors()
@@ -53,16 +59,31 @@ def build_dispatcher(settings: Settings, sessionmaker: async_sessionmaker[AsyncS
     return dp
 
 
+# Customer command menu per Telegram interface language (None = everyone else).
+CUSTOMER_MENU = {
+    None: [("start", "Main menu"), ("catalog", "Browse products"), ("search", "Find a product"),
+           ("cart", "Your cart"), ("language", "Language / Язык / Til"), ("help", "Help")],
+    "ru": [("start", "Главное меню"), ("catalog", "Каталог"), ("search", "Поиск товара"),
+           ("cart", "Корзина"), ("language", "Язык / Language / Til"), ("help", "Помощь")],
+    "uz": [("start", "Asosiy menyu"), ("catalog", "Katalog"), ("search", "Mahsulot qidirish"),
+           ("cart", "Savat"), ("language", "Til / Язык / Language"), ("help", "Yordam")],
+}
+
+
+async def _leave_group(event: ChatMemberUpdated, bot: Bot) -> None:
+    """Someone added the bot to a group or channel: leave at once."""
+    if event.new_chat_member.status in ("member", "administrator", "restricted"):
+        log.warning("added to %s %s by %s, leaving", event.chat.type, event.chat.id, event.from_user.id)
+        try:
+            await bot.leave_chat(event.chat.id)
+        except TelegramBadRequest as exc:
+            log.warning("could not leave %s: %s", event.chat.id, exc)
+
+
 async def set_commands(bot: Bot, settings: Settings) -> None:
-    """Register the slash-command menus (customers see theirs, admins see more)."""
-    customer = [
-        BotCommand(command="start", description="Main menu"),
-        BotCommand(command="catalog", description="Browse products"),
-        BotCommand(command="search", description="Find a product"),
-        BotCommand(command="cart", description="Your cart"),
-        BotCommand(command="language", description="Language / Язык"),
-        BotCommand(command="help", description="Help"),
-    ]
+    """Register the slash-command menus (customers see theirs in their language, admins see more)."""
+    menus = {lang: [BotCommand(command=c, description=d) for c, d in items] for lang, items in CUSTOMER_MENU.items()}
+    customer = menus[None]
     admin = customer + [
         BotCommand(command="orders", description="Orders by status"),
         BotCommand(command="products", description="Manage products"),
@@ -73,6 +94,8 @@ async def set_commands(bot: Bot, settings: Settings) -> None:
         BotCommand(command="broadcast", description="Message all users"),
     ]
     await bot.set_my_commands(customer)
+    for lang in ("ru", "uz"):
+        await bot.set_my_commands(menus[lang], language_code=lang)
     for admin_id in settings.admin_ids:
         try:
             await bot.set_my_commands(admin, scope=BotCommandScopeChat(chat_id=admin_id))

@@ -1,6 +1,8 @@
 """Catalog browsing and product cards."""
 from __future__ import annotations
 
+from html import escape
+
 from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
@@ -50,10 +52,10 @@ async def open_category(cb: CallbackQuery, callback_data: Cat, lang: str, sessio
     if category is None or not products:
         await show(cb, t(lang, "category_empty"), kb.after_products(lang), answer=False)
         return
-    await target.answer(t(lang, "category_header", category=category.name(lang)))
-    await send_product_cards(target, lang, products, settings.currency_symbol)
+    await target.answer(t(lang, "category_header", category=escape(category.name(lang))))
+    await send_product_cards(target, lang, products, settings.currency)
     await target.answer(
-        t(lang, "category_footer", category=category.name(lang), count=len(products)),
+        t(lang, "category_footer", category=escape(category.name(lang)), count=len(products)),
         reply_markup=kb.after_products(lang),
     )
 

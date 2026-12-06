@@ -1,18 +1,18 @@
 # Telegram Shop Bot
 
-A ready-to-run Telegram shop: customers browse a catalog, fill a cart and check out inside the chat, and the shop owner manages orders, products, stats and announcements from the same chat. English and Russian are built in.
+A ready-to-run Telegram shop: customers browse a catalog, fill a cart and check out inside the chat, and the shop owner manages orders, products, stats and announcements from the same chat. English, Russian and Uzbek are built in.
 
 > **Portfolio project.** This is a demonstration build with a small fictional catalog ("Maple & Pine Goods"). It has not been used by real customers and makes no claims about sales or users. It has been verified with an automated test suite; a run against the live Telegram service has not been done yet (see [Live demo screenshots](#live-demo-screenshots)).
 
 ![Test results](docs/test-results.png)
 
-*Real output of `python -m pytest -q` (330 tests, no network, no bot token needed). Regenerate with `python -m scripts.make_test_image`.*
+*Real output of `python -m pytest -q` (373 tests, no network, no bot token needed). Regenerate with `python -m scripts.make_test_image`.*
 
 ---
 
 ## What it does (for the shop owner)
 
-**Your customers** open the bot and tap through a menu: pick a category or search by product or category name (also in Russian), see product cards with price and description (and a photo, if you add one), add items to a cart, change quantities, and check out by entering name, phone and delivery address, then choosing cash on delivery, card on delivery or a bank transfer. For a bank transfer the bot shows your bank details and the amount, and the customer sends a photo or PDF of the payment receipt. They get an order confirmation, and a message every time you change the order status.
+**Your customers** open the bot and tap through a menu: pick a category or search by product or category name (also in Russian or Uzbek), see product cards with price and description (and a photo, if you add one), add items to a cart, change quantities, and check out by entering name, phone and delivery address, then choosing cash on delivery, card on delivery or a bank transfer. For a bank transfer the bot shows your bank details and the amount, and the customer sends a photo or PDF of the payment receipt. They get an order confirmation, and a message every time you change the order status.
 
 **You (the admin)** get every new order in your own Telegram chat, with the customer's receipt attached when they paid by transfer, and buttons to move it from New to Confirmed, Shipped, Delivered or Cancelled. The bot only offers steps that make sense (a delivered order cannot be cancelled by mistake). You can also list orders by status, switch products on or off, add, edit and delete products (the photo can be uploaded right in the chat), add, rename and delete categories, see today's and the last 7 days' orders and revenue, and send an announcement to everyone who started the bot, with a preview and confirmation first.
 
@@ -29,7 +29,7 @@ A ready-to-run Telegram shop: customers browse a catalog, fill a cart and check 
 | Order workflow | `new -> confirmed -> shipped -> delivered`, cancel allowed until delivered; invalid jumps are refused |
 | Admin tools | `/orders` (filter by status, open a receipt), `/products` (on/off toggle, delete), `/add_product`, `/edit_product`, `/categories` (add, rename, delete empty ones), `/stats`, `/broadcast` |
 | Broadcast | Preview and confirm step, throttled to stay under Telegram's limits, honours flood-control replies, remembers users who blocked the bot |
-| Languages | English and Russian, picked from the user's Telegram language, `/language` to switch |
+| Languages | English, Russian and Uzbek (Latin script), picked from the user's Telegram language, `/language` to switch |
 | Robustness | Unknown text, commands, stale buttons and invalid form input get friendly replies; errors are logged, never crash polling |
 | Storage | SQLite (single file), money stored in integer cents; columns added in newer versions are added to an existing database on startup |
 
@@ -70,7 +70,7 @@ Admins are the Telegram ids in `ADMIN_IDS` (comma-separated). Everyone else is a
 | `/products` | Lists all products. Tap a product name to show or hide it in the shop (that is the availability switch); tap Edit to change it; tap the bin to delete it (asks first; past orders keep their lines). |
 | `/add_product` | Choose a category, then send name, price (`12.50`), description and a photo or an image URL (or `-` to skip), then confirm. |
 | `/edit_product` | Pick a product and a field (name, price, description, image, category) and send the new value. Existing orders keep the old price. |
-| `/categories` | Lists categories. Tap one to rename it (send the English and the Russian name, `-` keeps the current one), the bin deletes it, Add category creates one. A category that still has products cannot be deleted: move or delete the products first. |
+| `/categories` | Lists categories. Tap one to rename it (send the English, the Russian and the Uzbek name, `-` keeps the current one; the Uzbek name is optional, without it Uzbek speakers see the Russian one), the bin deletes it, Add category creates one. A category that still has products cannot be deleted: move or delete the products first. |
 | `/stats` | Orders and revenue for today and for the last 7 days (cancelled orders excluded). "Today" follows `TIMEZONE`. |
 | `/broadcast` | Send a message, review the preview, confirm. You get a report: sent, blocked, failed. |
 | `/cancel` | Abort any multi-step form. |
@@ -118,7 +118,7 @@ Only the Status column is read back. A value that is not a status, or a move the
 
 | Column | Content |
 |---|---|
-| Category | Matched against the English or Russian category name; an unknown name creates a new category |
+| Category | Matched against the English, Russian or Uzbek category name; an unknown name creates a new category |
 | Name | Products are matched by name (case-insensitive), so renaming in the sheet creates a new product |
 | Description | Text shown on the product card |
 | Price | `12.5` or `12,50`, above zero |
@@ -141,7 +141,7 @@ Set `DEMO_MODE=true` to let anyone try the bot, for example from a portfolio lin
 
 What a visitor sees:
 
-- `/start` adds a note: "This is a demo shop. Please don't enter real personal data." (English and Russian).
+- `/start` adds a note: "This is a demo shop. Please don't enter real personal data." (in the user's language).
 - After confirming an order, the visitor also receives a copy of exactly what the shop owner gets (the new-order card with the status buttons, and the receipt if there is one), headed "This is what the shop owner gets:". The buttons are there to look at; pressing them only shows a message that they are for the owner. Visitors never get admin rights.
 - After `DEMO_STATUS_SECONDS` (default 60) the order moves to the next status by itself and the visitor gets the usual status message, so the whole flow can be seen in two minutes. This only happens if nobody changed the order in the meantime, it never cancels, and `0` turns it off.
 - A visitor can place `DEMO_MAX_ORDERS_PER_DAY` orders (default 5) in any 24 hours. The owner is not limited.
@@ -159,6 +159,23 @@ DEMO_MODE=true
 
 then `python run.py` (or `python -m app`, or `docker compose up -d --build`). Put those lines in `.env`. Open the bot, `/start`, and place an order. Without a Google Sheet nothing else is needed; with one configured, the demo orders also land in the Orders tab.
 
+### Security
+
+The bot is built to be safe as a public bot that any stranger can open:
+
+- **No open ports.** It uses long polling: the bot asks Telegram for updates, nothing connects to the machine it runs on.
+- **Nothing a user sends is executed or downloaded.** Receipts stay on Telegram's servers (the bot keeps only the file id), product photos are fetched by Telegram, not by the bot.
+- **Admins only by Telegram id.** Every admin command and button checks `ADMIN_IDS`; forged buttons from other users are refused, and ids in buttons are range-checked.
+- **Customers only see their own data.** Carts and orders are always looked up by the sender's id.
+- **Private chats only.** The bot ignores groups and leaves any group or channel it is added to, so order details never show up in a group. Also turn off *Allow Groups* in @BotFather (`/setjoingroups`).
+- **Flood protection.** At most `FLOOD_PER_MINUTE` updates per user per minute and two at a time; the database uses WAL mode so one busy user cannot stall the others.
+- **Receipts are checked.** Only photos, images and PDFs up to 10 MB whose file name matches the type (no `receipt.pdf.exe`).
+- **Checkout is tamper-proof.** The order must match the summary the customer confirmed, and double taps on Confirm create one order.
+- **All user text is HTML-escaped,** link previews are off.
+- **Demo mode** sends the owner at most 20 visitor orders a day, as text without the visitor's files.
+
+Keep the token secret: anyone with it controls the bot (but not your computer). If it leaks, `/revoke` it in @BotFather and put the new one in `.env`. Protect the admin's Telegram account with two-step verification.
+
 ### Settings
 
 Set in `.env` (copy `.env.example`):
@@ -170,9 +187,15 @@ Set in `.env` (copy `.env.example`):
 | `DB_PATH` | `data/shop.db` | SQLite file |
 | `SHOP_NAME` | `Maple & Pine Goods` | Name in the welcome message |
 | `CURRENCY_SYMBOL` | `$` | Shown next to prices |
+| `CURRENCY_DECIMALS` | `2` | `0` for currencies without cents such as Uzbek so'm: prices show as `45 000` |
+| `CURRENCY_AFTER` | `false` | `true` puts the symbol after the amount: `45 000 so'm` instead of `$12.50` |
+| `DEFAULT_LANGUAGE` | `en` | New users start in their Telegram app language (Russian, Ukrainian, Belarusian → Russian; Uzbek → Uzbek; English → English). This setting is the language for everyone else. `/language` switches at any time |
+| `SEED_CATALOG` | `default` | Demo catalog for an empty database: `default` (tea and candles in dollars) or `bakery_uz` (a fictional Tashkent bakery in so'm) |
 | `TIMEZONE` | `UTC` | IANA name, decides what "today" means in `/stats` |
 | `PAYMENT_DETAILS` | (empty) | Bank details shown for bank transfer, `\n` for a line break. Empty hides the option |
 | `LOG_LEVEL` | `INFO` | Python logging level |
+| `LOG_FILE` | (empty) | Log to this file instead of the console, rotated at 5 MB with 3 old files kept |
+| `FLOOD_PER_MINUTE` | `30` | Updates one user may send per minute before the bot ignores them (admins are not limited); `0` turns it off |
 | `BROADCAST_RATE` | `20` | Broadcast messages per second, capped at 30 |
 | `GOOGLE_SHEET_ID` | (empty) | Id of the Google Sheet for the optional integration, see above |
 | `GOOGLE_SERVICE_ACCOUNT_FILE` | (empty) | Path to the service account JSON key. Both settings must be set to turn Sheets on |
@@ -182,7 +205,9 @@ Set in `.env` (copy `.env.example`):
 | `DEMO_MAX_ORDERS_PER_DAY` | `5` | Orders one visitor may place per day in demo mode |
 | `DEMO_STATUS_SECONDS` | `60` | Delay before a demo order moves to the next status; `0` disables it |
 
-Product names and descriptions are entered in one language by the admin; category names (both languages) and all bot texts are bilingual.
+Product names and descriptions are entered in one language by the admin; category names and all bot texts come in every bot language.
+
+Several bots from one checkout: the bot reads `.env` by default, or the file named by the `ENV_FILE` environment variable. For example `ENV_FILE=.env.uz python run.py` starts a second shop with its own token, `DB_PATH`, currency and catalog.
 
 Upgrading an existing `shop.db`: on startup the bot adds columns that newer versions need (the receipt columns on `orders`) and leaves all data alone. This only covers new optional columns; for anything bigger use a migration tool such as Alembic.
 
@@ -240,14 +265,14 @@ app/
     permissions, broadcast (rate limiter), stats, money, validation
   repositories/          all SQL (users, catalog, carts, orders)
   db/                    models, engine/session
-  i18n/                  en.py, ru.py, t() and language detection
+  i18n/                  en.py, ru.py, uz.py, t() and language detection
   formatting.py          text rendering shared by handlers
   sheets/                optional Google Sheets sync: backend interface, gspread and in-memory
                          implementations, order rows, menu import, background queue with retries
 scripts/seed.py          demo catalog (idempotent)
 scripts/make_test_image.py  renders docs/test-results.png from real pytest output
 run.py                   one-command bootstrap
-tests/                   330 tests
+tests/                   373 tests
 ```
 
 Design notes:
@@ -273,10 +298,10 @@ pip install -r requirements-dev.txt        # or use the .venv created by run.py
 python -m pytest -q
 ```
 
-330 tests, about 8 seconds, no network and no real token:
+373 tests, about 8 seconds, no network and no real token:
 
 - **Services**: cart math and quantity limits, order totals and price snapshots, the full status transition matrix, permission checks, broadcast rate limiter (fake clock), flood-control and blocked-user handling, stats windows and timezone, validation, money, config parsing, seed.
-- **i18n**: both languages have identical keys and placeholders, every status and payment method has a label, language detection.
+- **i18n**: all languages have identical keys and placeholders, every status and payment method has a label, language detection.
 - **Handlers**: a real aiogram `Dispatcher` is fed raw updates while the Bot uses a recording fake session, so the tests exercise real routing, filters, middleware, FSM and SQLite. Covered: language detection and switching, the complete purchase flow, admin notification, status buttons (refused forged transition, refused non-admin, customer notified), cart controls, checkout validation, unknown input, product toggle and delete, add/edit product FSMs (including photo upload and category change), category add / rename / guarded delete, search (English and Cyrillic, case-insensitive, nothing found, result cap), bank transfer checkout (receipt as photo, as PDF, wrong message type, wrong file type, cancel), the admin notification carrying the receipt, opening the receipt from the order card, `/stats`, broadcast confirm and cancel. The startup upgrade of an old `orders` table is tested with a database in the old layout.
 - **Google Sheets**: with an in-memory sheet (and a stubbed gspread client for the real backend's call shapes): order row columns and timezone, a failing sheet not breaking checkout and being retried, giving up after the last retry, menu import (add, update, hide, bad rows skipped, empty tab filled from the catalog, old orders kept), status changes from the sheet (applied and customer notified, forbidden transitions and junk values ignored and reset), feature off making no sheet calls.
 - **Demo mode**: note on `/start`, the owner's copy for the visitor (with receipt), inactive buttons, automatic status change (and not when the owner already acted), daily order limit, cleanup of old orders, demo seed.

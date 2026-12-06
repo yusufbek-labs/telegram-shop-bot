@@ -157,6 +157,8 @@ TEXTS = {
     "category_ask_ru": "Send the category name in Russian.",
     "category_rename_en": "Renaming <b>{name}</b>. Send the new English name, or - to keep it.",
     "category_rename_ru": "Send the new Russian name, or - to keep it.",
+    "category_ask_uz": "Send the category name in Uzbek, or - to skip.",
+    "category_rename_uz": "Send the new Uzbek name, or - to keep it.",
     "category_saved": "Category saved.",
     "category_not_empty": "This category still has {count} product(s). Move or delete them first.",
     "category_delete_confirm": "Delete the empty category <b>{name}</b>?",

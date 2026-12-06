@@ -88,9 +88,11 @@ async def test_add_category_flow(harness):
     await harness.say(ADMIN_ID, "Soap")
     assert harness.texts_to(ADMIN_ID)[-1] == EN["category_ask_ru"]
     await harness.say(ADMIN_ID, "Мыло")
+    assert harness.texts_to(ADMIN_ID)[-1] == EN["category_ask_uz"]
+    await harness.say(ADMIN_ID, "Sovun")
 
     cats = await _db(harness, select(Category).order_by(Category.id))
-    assert [(c.name_en, c.name_ru, c.sort) for c in cats][-1] == ("Soap", "Мыло", 3)
+    assert [(c.name_en, c.name_ru, c.name_uz, c.sort) for c in cats][-1] == ("Soap", "Мыло", "Sovun", 3)
     assert EN["category_saved"] in harness.texts_to(ADMIN_ID)
     assert "✏️ Soap" in [b.text for b in _buttons(harness.sent_to(ADMIN_ID)[-1])]
 
@@ -99,6 +101,7 @@ async def test_new_category_shows_up_for_customers_and_in_the_product_form(harne
     await harness.press(ADMIN_ID, CategoryNew())
     await harness.say(ADMIN_ID, "Soap")
     await harness.say(ADMIN_ID, "Мыло")
+    await harness.say(ADMIN_ID, "-")  # no Uzbek name
     await harness.press(CUSTOMER_ID, Menu(action="catalog"))
     assert "Soap" in [b.text for b in _buttons_of_last_edit(harness)]
     await harness.say(ADMIN_ID, "/add_product")
@@ -115,17 +118,19 @@ async def test_rename_category_can_keep_one_of_the_names(harness):
     assert "Tea" in harness.texts_to(ADMIN_ID)[-1]
     await harness.say(ADMIN_ID, "Loose Tea")
     await harness.say(ADMIN_ID, "-")  # keep the Russian name
+    await harness.say(ADMIN_ID, "-")  # keep the Uzbek name
 
     cat = (await _db(harness, select(Category).where(Category.id == 1)))[0]
-    assert (cat.name_en, cat.name_ru) == ("Loose Tea", "Чай")
+    assert (cat.name_en, cat.name_ru, cat.name_uz) == ("Loose Tea", "Чай", "Choy")
 
 
 async def test_rename_category_with_dash_for_english_keeps_it(harness):
     await harness.press(ADMIN_ID, CategoryEdit(category_id=2))
     await harness.say(ADMIN_ID, "-")
     await harness.say(ADMIN_ID, "Свечки")
+    await harness.say(ADMIN_ID, "Shamchalar")
     cat = (await _db(harness, select(Category).where(Category.id == 2)))[0]
-    assert (cat.name_en, cat.name_ru) == ("Candles", "Свечки")
+    assert (cat.name_en, cat.name_ru, cat.name_uz) == ("Candles", "Свечки", "Shamchalar")
 
 
 async def test_dash_is_not_a_valid_name_when_adding(harness):
@@ -145,6 +150,7 @@ async def test_empty_category_is_deleted_after_confirmation(harness):
     await harness.press(ADMIN_ID, CategoryNew())
     await harness.say(ADMIN_ID, "Soap")
     await harness.say(ADMIN_ID, "Мыло")
+    await harness.say(ADMIN_ID, "-")
     new_id = (await _db(harness, select(Category).where(Category.name_en == "Soap")))[0].id
 
     await harness.press(ADMIN_ID, CategoryDelete(category_id=new_id))
@@ -223,6 +229,27 @@ async def test_init_db_adds_receipt_columns_to_an_existing_database(tmp_path):
     await engine.dispose()
 
 
+async def test_init_db_adds_the_uzbek_category_name_to_an_existing_database(tmp_path):
+    settings = Settings(_env_file=None, db_path=str(tmp_path / "old.db"))
+    raw = create_async_engine(settings.db_url)
+    async with raw.begin() as conn:
+        await conn.execute(text(
+            "CREATE TABLE categories (id INTEGER PRIMARY KEY, name_en VARCHAR(64) NOT NULL,"
+            " name_ru VARCHAR(64) NOT NULL, sort INTEGER NOT NULL)"
+        ))
+        await conn.execute(text("INSERT INTO categories VALUES (1, 'Tea', 'Чай', 0)"))
+    await raw.dispose()
+
+    engine, sessionmaker = create_engine_and_sessionmaker(settings.db_url)
+    await init_db(engine)
+    async with sessionmaker() as s:
+        cat = (await s.scalars(select(Category))).one()
+        assert (cat.name_uz, cat.name("uz")) == (None, "Чай")
+        cat.name_uz = "Choy"
+        await s.commit()
+    await engine.dispose()
+
+
 async def test_add_product_with_an_uploaded_photo(harness):
     await harness.say(ADMIN_ID, "/add_product")
     await harness.press(ADMIN_ID, PickCategory(category_id=2))
@@ -261,3 +288,10 @@ async def test_photo_for_a_non_image_field_is_refused_and_typing_a_category_is_r
     await harness.say(ADMIN_ID, "Candles")
     assert harness.texts_to(ADMIN_ID)[-1] == EN["edit_ask_category"]
     assert (await _db(harness, select(Product).where(Product.id == 3)))[0].category_id == 1
+
+
+def test_category_name_falls_back_to_russian_for_uzbek():
+    cat = Category(name_en="Soap", name_ru="Мыло", name_uz=None)
+    assert (cat.name("en"), cat.name("ru"), cat.name("uz")) == ("Soap", "Мыло", "Мыло")
+    cat.name_uz = "Sovun"
+    assert cat.name("uz") == "Sovun"

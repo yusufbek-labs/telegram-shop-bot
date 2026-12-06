@@ -3,17 +3,21 @@ from __future__ import annotations
 
 from app.i18n.en import TEXTS as EN
 from app.i18n.ru import TEXTS as RU
+from app.i18n.uz import TEXTS as UZ
 
-LANGS = ("en", "ru")
+LANGS = ("en", "ru", "uz")
 DEFAULT_LANG = "en"
-TEXTS: dict[str, dict[str, str]] = {"en": EN, "ru": RU}
+TEXTS: dict[str, dict[str, str]] = {"en": EN, "ru": RU, "uz": UZ}
 
 
-def resolve_lang(language_code: str | None) -> str:
-    """Map a Telegram language_code (e.g. 'ru', 'en-US', 'uk') to a supported language."""
-    if language_code and language_code.lower().split("-")[0] in ("ru", "uk", "be"):
+def resolve_lang(language_code: str | None, default: str = DEFAULT_LANG) -> str:
+    """Bot language from the user's Telegram app language; `default` when the bot has no such language."""
+    base = (language_code or "").lower().split("-")[0]
+    if base in ("ru", "uk", "be"):
         return "ru"
-    return DEFAULT_LANG
+    if base in ("uz", "en"):
+        return base
+    return default if default in TEXTS else DEFAULT_LANG
 
 
 def t(lang: str, key: str, **kwargs) -> str:

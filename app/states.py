@@ -36,3 +36,4 @@ class Search(StatesGroup):
 class CategoryForm(StatesGroup):
     name_en = State()
     name_ru = State()
+    name_uz = State()

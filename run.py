@@ -21,8 +21,9 @@ def sh(*args: str) -> None:
 
 
 def main() -> int:
-    if not (ROOT / ".env").exists():
-        print("Missing .env. Run:  copy .env.example .env   (Windows)  or  cp .env.example .env")
+    env_file = os.environ.get("ENV_FILE", ".env")
+    if not (ROOT / env_file).exists():
+        print(f"Missing {env_file}. Run:  copy .env.example .env   (Windows)  or  cp .env.example .env")
         print("Then put your token from @BotFather into BOT_TOKEN and your Telegram id into ADMIN_IDS.")
         return 1
     if not PY.exists():

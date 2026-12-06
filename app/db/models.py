@@ -33,10 +33,16 @@ class Category(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name_en: Mapped[str] = mapped_column(String(64))
     name_ru: Mapped[str] = mapped_column(String(64))
+    # Optional: without an Uzbek name, Uzbek-speaking customers see the Russian one.
+    name_uz: Mapped[str | None] = mapped_column(String(64), nullable=True)
     sort: Mapped[int] = mapped_column(Integer, default=0)
 
     def name(self, lang: str) -> str:
-        return self.name_ru if lang == "ru" else self.name_en
+        if lang == "ru":
+            return self.name_ru
+        if lang == "uz":
+            return self.name_uz or self.name_ru
+        return self.name_en
 
 
 class Product(Base):

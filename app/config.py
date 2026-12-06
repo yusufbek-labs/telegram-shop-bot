@@ -1,15 +1,20 @@
 """Configuration loaded from environment variables / a .env file."""
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from typing import Annotated
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+from app.services.money import Currency
+
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    # ENV_FILE lets one checkout run several bots, e.g. ENV_FILE=.env.uz for a second shop.
+    model_config = SettingsConfigDict(env_file=os.environ.get("ENV_FILE", ".env"), env_file_encoding="utf-8",
+                                      extra="ignore")
 
     bot_token: str = ""
     # Comma-separated Telegram user ids, e.g. "123456,987654".
@@ -17,7 +22,20 @@ class Settings(BaseSettings):
     db_path: str = "data/shop.db"
     shop_name: str = "Maple & Pine Goods"
     currency_symbol: str = "$"
+    # 0 for currencies without cents (Uzbek so'm): prices show as "45 000 so'm".
+    currency_decimals: int = 2
+    # Put the symbol after the amount ("45 000 so'm") instead of before it ("$12.50").
+    currency_after: bool = False
+    # New users start in their Telegram app language; this one (en / ru / uz) when the bot does not have it.
+    # Users can always switch with /language.
+    default_language: str = "en"
+    # Which demo catalog scripts/seed.py fills an empty database with: default or bakery_uz.
+    seed_catalog: str = "default"
     timezone: str = "UTC"
+    # Flood protection: updates one user may send per minute (admins are not limited); 0 turns it off.
+    flood_per_minute: int = Field(default=30, ge=0)
+    # Optional log file, rotated at 5 MB (3 old files kept). Empty: log to the console only.
+    log_file: str = ""
     log_level: str = "INFO"
     # Messages per second for /broadcast. Telegram allows about 30/s globally.
     broadcast_rate: float = 20.0
@@ -50,6 +68,39 @@ class Settings(BaseSettings):
     @classmethod
     def _unescape_newlines(cls, value: str) -> str:
         return value.replace("\\n", "\n").strip()
+
+    @field_validator("currency_symbol", "shop_name")
+    @classmethod
+    def _no_markup(cls, value: str) -> str:
+        if "<" in value or ">" in value:
+            raise ValueError("must not contain < or >")
+        return value
+
+    @field_validator("currency_decimals")
+    @classmethod
+    def _check_decimals(cls, value: int) -> int:
+        if value not in (0, 2):
+            raise ValueError("CURRENCY_DECIMALS must be 0 or 2")
+        return value
+
+    @field_validator("default_language")
+    @classmethod
+    def _check_language(cls, value: str) -> str:
+        value = value.strip().lower()
+        if value not in ("en", "ru", "uz"):
+            raise ValueError("DEFAULT_LANGUAGE must be en, ru or uz")
+        return value
+
+    @field_validator("seed_catalog")
+    @classmethod
+    def _check_catalog(cls, value: str) -> str:
+        if value not in ("default", "bakery_uz"):
+            raise ValueError("SEED_CATALOG must be default or bakery_uz")
+        return value
+
+    @property
+    def currency(self) -> Currency:
+        return Currency(self.currency_symbol, self.currency_decimals, self.currency_after)
 
     @property
     def sheets_enabled(self) -> bool:

@@ -1,5 +1,14 @@
-"""Typed callback data (aiogram CallbackData factories)."""
+"""Typed callback data (aiogram CallbackData factories).
+
+Anyone can send any callback data with a modified client, so ids are bounded to what SQLite can
+store: an out-of-range id fails the filter cleanly instead of raising inside a handler.
+"""
+from typing import Annotated
+
 from aiogram.filters.callback_data import CallbackData
+from pydantic import Field
+
+Id = Annotated[int, Field(ge=0, lt=2**63)]
 
 
 class Menu(CallbackData, prefix="m"):
@@ -7,16 +16,16 @@ class Menu(CallbackData, prefix="m"):
 
 
 class Cat(CallbackData, prefix="c"):
-    id: int
+    id: Id
 
 
 class AddToCart(CallbackData, prefix="a"):
-    product_id: int
+    product_id: Id
 
 
 class CartAct(CallbackData, prefix="k"):
     action: str  # inc | dec | del | clear | checkout
-    product_id: int = 0
+    product_id: Id = 0
 
 
 class Pay(CallbackData, prefix="pay"):
@@ -33,12 +42,12 @@ class Lang(CallbackData, prefix="l"):
 
 
 class OrderStatusCb(CallbackData, prefix="os"):
-    order_id: int
+    order_id: Id
     status: str
 
 
 class OrderOpen(CallbackData, prefix="oo"):
-    order_id: int
+    order_id: Id
 
 
 class OrdersFilter(CallbackData, prefix="of"):
@@ -46,15 +55,15 @@ class OrdersFilter(CallbackData, prefix="of"):
 
 
 class ProductToggle(CallbackData, prefix="pt"):
-    product_id: int
+    product_id: Id
 
 
 class ProductEdit(CallbackData, prefix="pe"):
-    product_id: int
+    product_id: Id
 
 
 class PickCategory(CallbackData, prefix="pc"):
-    category_id: int
+    category_id: Id
 
 
 class EditField(CallbackData, prefix="ef"):
@@ -62,7 +71,7 @@ class EditField(CallbackData, prefix="ef"):
 
 
 class OrderReceipt(CallbackData, prefix="or"):
-    order_id: int
+    order_id: Id
 
 
 class AdminNav(CallbackData, prefix="an"):
@@ -70,7 +79,7 @@ class AdminNav(CallbackData, prefix="an"):
 
 
 class ProductDelete(CallbackData, prefix="pd"):
-    product_id: int
+    product_id: Id
     confirmed: bool = False
 
 
@@ -79,9 +88,9 @@ class CategoryNew(CallbackData, prefix="cn"):
 
 
 class CategoryEdit(CallbackData, prefix="ce"):
-    category_id: int
+    category_id: Id
 
 
 class CategoryDelete(CallbackData, prefix="cd"):
-    category_id: int
+    category_id: Id
     confirmed: bool = False

@@ -34,8 +34,8 @@ class CatalogRepo:
         await self.session.flush()
         return product
 
-    async def add_category(self, name_en: str, name_ru: str, sort: int = 0) -> Category:
-        cat = Category(name_en=name_en, name_ru=name_ru, sort=sort)
+    async def add_category(self, name_en: str, name_ru: str, sort: int = 0, name_uz: str | None = None) -> Category:
+        cat = Category(name_en=name_en, name_ru=name_ru, name_uz=name_uz, sort=sort)
         self.session.add(cat)
         await self.session.flush()
         return cat

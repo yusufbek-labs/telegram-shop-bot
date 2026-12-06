@@ -1,4 +1,6 @@
-"""Admin category management: /categories list, add, rename and guarded delete."""
+"""Admin category management: /categories list, add, rename and guarded delete.
+
+Names are asked in English, Russian and (optionally) Uzbek."""
 from __future__ import annotations
 
 from html import escape
@@ -85,10 +87,23 @@ async def got_name_en(message: Message, state: FSMContext, lang: str) -> None:
 
 
 @router.message(CategoryForm.name_ru, TEXT)
-async def got_name_ru(message: Message, state: FSMContext, lang: str, session: AsyncSession) -> None:
+async def got_name_ru(message: Message, state: FSMContext, lang: str) -> None:
+    data = await state.get_data()
+    renaming = "category_id" in data
+    value, ok = _name(message.text, renaming)
+    if not ok:
+        await message.answer(t(lang, "invalid_text"))
+        return
+    await state.update_data(name_ru=value)
+    await state.set_state(CategoryForm.name_uz)
+    await message.answer(t(lang, "category_rename_uz" if renaming else "category_ask_uz"))
+
+
+@router.message(CategoryForm.name_uz, TEXT)
+async def got_name_uz(message: Message, state: FSMContext, lang: str, session: AsyncSession) -> None:
     data = await state.get_data()
     category_id = data.get("category_id")
-    name_ru, ok = _name(message.text, category_id is not None)
+    name_uz, ok = _name(message.text, True)  # the Uzbek name is optional, - skips it
     if not ok:
         await message.answer(t(lang, "invalid_text"))
         return
@@ -96,14 +111,15 @@ async def got_name_ru(message: Message, state: FSMContext, lang: str, session: A
     repo = CatalogRepo(session)
     if category_id is None:
         sort = max((c.sort for c in await repo.categories()), default=-1) + 1
-        await repo.add_category(data["name_en"], name_ru, sort)
+        await repo.add_category(data["name_en"], data["name_ru"], sort, name_uz=name_uz)
     else:
         category = await repo.category(category_id)
         if category is None:
             await message.answer(t(lang, "stale_button"))
             return
         category.name_en = data["name_en"] or category.name_en
-        category.name_ru = name_ru or category.name_ru
+        category.name_ru = data["name_ru"] or category.name_ru
+        category.name_uz = name_uz or category.name_uz
     await message.answer(t(lang, "category_saved"))
     await _render(message, lang, session)
 

@@ -93,6 +93,8 @@ async def apply_menu(session: AsyncSession, rows: list[list[str]]) -> MenuReport
     for cat in await repo.categories():
         categories.setdefault(normalize(cat.name_en), cat)
         categories.setdefault(normalize(cat.name_ru), cat)
+        if cat.name_uz:
+            categories.setdefault(normalize(cat.name_uz), cat)
     next_sort = max((c.sort for c in categories.values()), default=-1) + 1
     products = {}
     for product in await repo.products(only_active=False):

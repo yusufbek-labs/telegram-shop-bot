@@ -24,6 +24,10 @@ log = logging.getLogger(__name__)
 KEEP_DAYS = 7
 CLEANUP_EVERY_SECONDS = 24 * 3600
 
+# The owner hears about at most this many visitor orders a day, so strangers cannot flood their chat.
+OWNER_NOTICES_PER_DAY = 20
+_owner_notices: dict[str, int] = {}
+
 _tasks: set[asyncio.Task] = set()
 _sleep = asyncio.sleep  # tests replace this to skip the wait
 
@@ -34,6 +38,17 @@ async def limit_reached(session: AsyncSession, settings: Settings, user_id: int)
         return False
     since = utcnow() - timedelta(days=1)
     return await OrderRepo(session).count_since(user_id, since) >= settings.demo_max_orders_per_day
+
+
+def take_owner_notice() -> bool:
+    """True if the owner may still be told about one more visitor order today (and counts it)."""
+    today = utcnow().date().isoformat()
+    count = _owner_notices.get(today, 0)
+    if count >= OWNER_NOTICES_PER_DAY:
+        return False
+    _owner_notices.clear()
+    _owner_notices[today] = count + 1
+    return True
 
 
 async def purge_old_orders(sessionmaker: async_sessionmaker[AsyncSession], keep_days: int = KEEP_DAYS) -> int:

@@ -28,7 +28,7 @@ async def search_products(session: AsyncSession, query: str) -> list[Product]:
     if not words:
         return []
     repo = CatalogRepo(session)
-    category_names = {c.id: f"{c.name_en} {c.name_ru}" for c in await repo.categories()}
+    category_names = {c.id: f"{c.name_en} {c.name_ru} {c.name_uz or ''}" for c in await repo.categories()}
     found = []
     for product in await repo.products():
         haystack = normalize(f"{product.name} {category_names.get(product.category_id, '')}")

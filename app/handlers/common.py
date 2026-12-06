@@ -17,6 +17,7 @@ from app.keyboards import admin as admin_kb
 from app.keyboards import customer as customer_kb
 from app.repositories import UserRepo
 from app.services.permissions import is_admin
+from app.services.money import Currency
 
 log = logging.getLogger(__name__)
 
@@ -54,7 +55,7 @@ async def show(event: Message | CallbackQuery, text: str, markup: InlineKeyboard
         await event.answer()
 
 
-async def send_product_cards(target: Message, lang: str, products: list[Product], symbol: str) -> None:
+async def send_product_cards(target: Message, lang: str, products: list[Product], symbol: Currency | str) -> None:
     for p in products:
         text = product_card(lang, p, symbol)
         markup = customer_kb.product_card_kb(lang, p.id)
@@ -79,15 +80,15 @@ async def send_receipt(bot: Bot, chat_id: int, order: Order, caption: str,
 
 
 async def send_order_card(bot: Bot, chat_id: int, lang: str, settings: Settings, order: Order,
-                          header: str = "") -> None:
+                          header: str = "", with_receipt: bool = True) -> None:
     """The new-order message the shop owner gets: summary with status buttons, receipt attached if any."""
     text = t(lang, "admin_new_order", id=order.id,
-             details=order_card(lang, order, settings.currency_symbol).split("\n", 1)[1])
+             details=order_card(lang, order, settings.currency).split("\n", 1)[1])
     if header:
         text = f"{header}\n\n{text}"
     markup = admin_kb.order_actions(lang, order)
     try:
-        if not order.receipt_file_id:
+        if not order.receipt_file_id or not with_receipt:
             await bot.send_message(chat_id, text, reply_markup=markup)
         elif len(text) <= CAPTION_LIMIT:
             await send_receipt(bot, chat_id, order, text, markup)
@@ -99,8 +100,10 @@ async def send_order_card(bot: Bot, chat_id: int, lang: str, settings: Settings,
         log.warning("cannot send the order card to %s: %s", chat_id, exc)
 
 
-async def notify_admins_new_order(bot: Bot, session: AsyncSession, settings: Settings, order) -> None:
+async def notify_admins_new_order(bot: Bot, session: AsyncSession, settings: Settings, order,
+                                  with_receipt: bool = True) -> None:
     users = UserRepo(session)
     for admin_id in settings.admin_ids:
         admin = await users.get(admin_id)
-        await send_order_card(bot, admin_id, admin.language if admin else "en", settings, order)
+        await send_order_card(bot, admin_id, admin.language if admin else "en", settings, order,
+                              with_receipt=with_receipt)

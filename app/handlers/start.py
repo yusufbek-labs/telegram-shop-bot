@@ -1,6 +1,8 @@
 """/start, main menu, help, language switch, /cancel."""
 from __future__ import annotations
 
+from html import escape
+
 from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
@@ -26,7 +28,7 @@ def _help(lang: str, is_admin_user: bool) -> str:
 @router.message(Command("start", "menu"))
 async def cmd_start(message: Message, state: FSMContext, lang: str, settings: Settings) -> None:
     await state.clear()
-    welcome = t(lang, "welcome", shop=settings.shop_name)
+    welcome = t(lang, "welcome", shop=escape(settings.shop_name))
     if settings.demo_mode:
         welcome += f"\n\n{t(lang, 'demo_note')}"
     await message.answer(f"{welcome}\n\n{t(lang, 'menu_title')}:", reply_markup=kb.main_menu(lang))
@@ -66,7 +68,7 @@ async def menu_action(cb: CallbackQuery, callback_data: Menu, state: FSMContext,
     action = callback_data.action
     if action == "home":
         await state.clear()
-        await show(cb, f"{t(lang, 'welcome', shop=settings.shop_name)}\n\n{t(lang, 'menu_title')}:", kb.main_menu(lang))
+        await show(cb, f"{t(lang, 'welcome', shop=escape(settings.shop_name))}\n\n{t(lang, 'menu_title')}:", kb.main_menu(lang))
     elif action == "help":
         await show(cb, _help(lang, cb.from_user.id in settings.admin_ids), kb.back_to_menu(lang))
     elif action == "language":
@@ -78,7 +80,7 @@ async def menu_action(cb: CallbackQuery, callback_data: Menu, state: FSMContext,
             return
         lines = [
             t(lang, "order_line", id=o.id, status=status_label(lang, o.status),
-              total=format_money(o.total_cents, settings.currency_symbol))
+              total=format_money(o.total_cents, settings.currency))
             for o in orders
         ]
         await show(cb, t(lang, "my_orders_title") + "\n\n" + "\n".join(lines), kb.back_to_menu(lang))

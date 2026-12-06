@@ -19,7 +19,7 @@ from app.callbacks import (
 )
 from app.db.models import Order, Product, User
 from app.handlers import admin_misc
-from app.i18n import EN, RU
+from app.i18n import EN, RU, UZ
 from tests.conftest import ADMIN_ID, CUSTOMER_ID
 
 
@@ -60,6 +60,28 @@ async def test_start_defaults_to_english_and_language_switch(harness):
     assert harness.last_reply_text().startswith(RU["language_set"])
     await harness.say(CUSTOMER_ID, "/help")
     assert harness.texts_to(CUSTOMER_ID)[-1] == RU["help"]
+
+
+async def test_uzbek_users_get_uzbek_texts_and_category_names(harness):
+    await harness.say(CUSTOMER_ID, "/start", lang="uz")
+    assert harness.texts_to(CUSTOMER_ID)[0].startswith("Assalomu alaykum!")
+    await harness.say(CUSTOMER_ID, "/catalog")
+    labels = [b.text for row in harness.sent_to(CUSTOMER_ID)[-1].reply_markup.inline_keyboard for b in row]
+    assert "Choy" in labels and "Shamlar" in labels
+    await harness.say(CUSTOMER_ID, "/language")
+    await harness.press(CUSTOMER_ID, Lang(code="en"))
+    await harness.press(CUSTOMER_ID, Lang(code="uz"))
+    assert harness.last_reply_text().startswith(UZ["language_set"])
+
+
+async def test_default_language_is_only_a_fallback_for_other_telegram_languages(settings, seeded):
+    from tests.conftest import Harness
+
+    h = Harness(settings.model_copy(update={"default_language": "uz"}), seeded)
+    await h.say(CUSTOMER_ID, "/start", lang="de")  # the bot has no German: fall back to Uzbek
+    assert h.texts_to(CUSTOMER_ID)[0].startswith("Assalomu alaykum!")
+    await h.say(ADMIN_ID, "/start", lang="ru")  # Russian app language: Russian
+    assert h.texts_to(ADMIN_ID)[0].startswith(RU["welcome"].split("<b>")[0])
 
 
 async def test_full_purchase_flow_and_admin_notification(harness):

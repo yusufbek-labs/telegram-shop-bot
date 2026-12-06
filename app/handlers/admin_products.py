@@ -34,7 +34,7 @@ async def _render_products(event, lang: str, session: AsyncSession, settings: Se
     if not products:
         await show(event, t(lang, "no_products"))
         return
-    await show(event, t(lang, "admin_products_title"), akb.products_admin(lang, products, settings.currency_symbol))
+    await show(event, t(lang, "admin_products_title"), akb.products_admin(lang, products, settings.currency))
 
 
 @router.message(Command("products"))
@@ -156,7 +156,7 @@ async def _preview(message: Message, state: FSMContext, lang: str, settings: Set
         image_line = "\n" + (escape(image) if image.startswith("http") else t(lang, "image_photo"))
     card = (
         f"<b>{escape(data['name'])}</b>\n{escape(data['description'])}\n\n"
-        f"{format_money(data['price_cents'], settings.currency_symbol)}{image_line}"
+        f"{format_money(data['price_cents'], settings.currency)}{image_line}"
     )
     await state.set_state(AddProduct.confirm)
     await message.answer(t(lang, "add_confirm", card=card), reply_markup=ckb.confirm(lang, "product"))
@@ -227,7 +227,7 @@ async def edit_category(cb: CallbackQuery, callback_data: PickCategory, state: F
     product.category_id = category.id
     await cb.answer()
     await cb.message.answer(
-        t(lang, "product_updated") + "\n\n" + product_card(lang, product, settings.currency_symbol)
+        t(lang, "product_updated") + "\n\n" + product_card(lang, product, settings.currency)
     )
 
 
@@ -282,5 +282,5 @@ async def _apply_changes(message: Message, state: FSMContext, lang: str, session
     for key, val in changes.items():
         setattr(product, key, val)
     await message.answer(
-        t(lang, "product_updated") + "\n\n" + product_card(lang, product, settings.currency_symbol)
+        t(lang, "product_updated") + "\n\n" + product_card(lang, product, settings.currency)
     )
