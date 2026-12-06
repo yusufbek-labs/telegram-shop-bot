@@ -213,12 +213,81 @@
     if (qty) cart.set(id, qty); else cart.delete(id);
     qty > before ? haptic.tap() : haptic.select();
     saveCart();
+    edited();
     refreshProduct(id);
     if (view === "cart") renderCart();
     updateMainButton();
   }
 
   function cartTotal() { let s = 0; for (const [id, q] of cart) s += products.get(id).price * q; return s; }
+
+  // --- one cart with the chat: when the bot runs its cart API (app/api.py), the link carries its
+  // address in ?api=. The window reads the bot's cart when it opens or comes back to the screen and
+  // writes every change a moment after the last tap. Without the API it keeps its own cart. ----------
+
+  const api = /^https:\/\/[A-Za-z0-9.-]+(:\d{1,5})?$/.test(params.get("api") || "") ? params.get("api") : "";
+  const canSync = Boolean(inTelegram && api && tg.initData);
+  const dirtyKey = () => `${storeKey()}:unsent`;
+  let edits = 0; // counts local changes, so an answer that arrives after a newer tap is not applied
+  let pushTimer = 0;
+
+  function isDirty() { try { return localStorage.getItem(dirtyKey()) === "1"; } catch (e) { return false; } }
+  function setDirty(on) { try { localStorage.setItem(dirtyKey(), on ? "1" : ""); } catch (e) { /* private mode */ } }
+
+  async function callApi(method, body, keepalive) {
+    const headers = { Authorization: `tma ${tg.initData}` };
+    if (body) headers["Content-Type"] = "application/json";
+    const res = await fetch(`${api}/api/cart`, { method, headers, body, keepalive: Boolean(keepalive), cache: "no-store" });
+    if (!res.ok) throw new Error(`cart api ${res.status}`);
+    return res.json();
+  }
+
+  /* The bot's cart becomes the window's; products the window does not show are left out. */
+  function adopt(data) {
+    if (!data || !Array.isArray(data.items)) return;
+    const next = new Map();
+    for (const item of data.items) {
+      if (!Array.isArray(item) || item.length !== 2) continue;
+      const [id, qty] = item;
+      if (products.has(id) && Number.isInteger(qty) && qty > 0) next.set(id, Math.min(qty, MAX_QTY));
+    }
+    const changed = [...new Set([...cart.keys(), ...next.keys()])].filter((id) => cart.get(id) !== next.get(id));
+    if (!changed.length) return;
+    cart.clear();
+    for (const [id, qty] of next) cart.set(id, qty);
+    saveCart();
+    changed.forEach(refreshProduct);
+    if (view === "cart") renderCart();
+    updateMainButton();
+  }
+
+  async function pull() {
+    if (!canSync || !catalog) return;
+    if (isDirty()) { push(); return; } // changes from last time have not reached the bot yet
+    const since = edits;
+    try {
+      const data = await callApi("GET");
+      if (since === edits) adopt(data);
+    } catch (e) { /* offline: the window's own cart stays */ }
+  }
+
+  async function push(keepalive) {
+    clearTimeout(pushTimer);
+    if (!canSync) return;
+    const since = edits;
+    try {
+      const data = await callApi("PUT", JSON.stringify({ v: 1, items: [...cart].slice(0, MAX_LINES) }), keepalive);
+      if (since === edits) { setDirty(false); adopt(data); }
+    } catch (e) { /* sent again after the next change or when the window comes back */ }
+  }
+
+  function edited() {
+    edits += 1;
+    if (!canSync) return;
+    setDirty(true);
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(push, 300);
+  }
 
   // --- quantity controls ---------------------------------------------------------------------------
 
@@ -524,8 +593,10 @@
     const payload = JSON.stringify({ v: 1, shop, items });
     haptic.ok();
     if (inTelegram) {
+      clearTimeout(pushTimer); // the order carries the cart itself
       cart.clear();
       saveCart();
+      setDirty(false);
       tg.sendData(payload); // Telegram closes the window and hands the cart to the bot
     } else {
       console.log("sendData", payload);
@@ -570,6 +641,7 @@
     renderList();
     updateMainButton();
     ui.app.removeAttribute("aria-busy");
+    pull(); // the saved cart shows at once; the bot's cart replaces it when it arrives
   }
 
   function clearSearch() {
@@ -590,6 +662,7 @@
       tg.MainButton.onClick(onMain);
       if (can("6.1")) tg.BackButton.onClick(closeTop);
       tg.onEvent("themeChanged", applyTheme);
+      tg.onEvent("activated", pull); // back from a minimised window: the chat may have changed the cart
     } else {
       window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
     }
@@ -604,6 +677,7 @@
         const ids = [...cart.keys()];
         cart.clear();
         saveCart();
+        edited();
         ids.forEach(refreshProduct);
         renderCart();
         updateMainButton();
@@ -616,6 +690,10 @@
     ui.emptyReset.addEventListener("click", clearSearch);
     ui.q.addEventListener("keydown", (e) => { if (e.key === "Enter") ui.q.blur(); });
     window.addEventListener("scroll", spy, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") pull();
+      else if (isDirty()) push(true); // the window may be closing: send the last change on its way
+    });
     // a hand on the page (finger, wheel, keys) hands the tab bar back to the scroll position
     for (const type of ["touchstart", "wheel", "keydown"]) window.addEventListener(type, unpinTab, { passive: true });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeTop(); });
