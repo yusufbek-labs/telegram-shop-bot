@@ -49,7 +49,7 @@
    "description": "Asalli qatlamli tort, smetanali krem.\nМедовый торт со сметанным кремом.",
    "price": 16000000,
    "image": "https://images.pexels.com/photos/30254427/pexels-photo-30254427.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/30254427/pexels-photo-30254427.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/30254427/pexels-photo-30254427.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 2,
@@ -58,7 +58,7 @@
    "description": "Qatlamli xamir, vanilli krem.\nСлоёное тесто, ванильный заварной крем.",
    "price": 15000000,
    "image": "https://images.pexels.com/photos/33469326/pexels-photo-33469326.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/33469326/pexels-photo-33469326.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/33469326/pexels-photo-33469326.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 3,
@@ -67,7 +67,7 @@
    "description": "Kuydirilgan qaymoqli chizkeyk.\nБаскский чизкейк, нежный и сливочный.",
    "price": 21000000,
    "image": "https://images.pexels.com/photos/6168339/pexels-photo-6168339.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/6168339/pexels-photo-6168339.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/6168339/pexels-photo-6168339.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 4,
@@ -76,7 +76,7 @@
    "description": "Uch qavat shokoladli biskvit va ganash.\nТри слоя шоколадного бисквита и ганаш.",
    "price": 19000000,
    "image": "https://images.pexels.com/photos/12118046/pexels-photo-12118046.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/12118046/pexels-photo-12118046.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/12118046/pexels-photo-12118046.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 5,
@@ -85,7 +85,7 @@
    "description": "Vanilli va shokoladli krem bilan.\nЭклеры с ванильным и шоколадным кремом, 6 шт.",
    "price": 6000000,
    "image": "https://images.pexels.com/photos/13177922/pexels-photo-13177922.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/13177922/pexels-photo-13177922.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/13177922/pexels-photo-13177922.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 6,
@@ -94,7 +94,7 @@
    "description": "Fransuz pirojniylari: pista, malina, karamel.\nФранцузские пирожные макаронс: фисташка, малина, карамель, 12 шт.",
    "price": 9600000,
    "image": "https://images.pexels.com/photos/32609373/pexels-photo-32609373.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/32609373/pexels-photo-32609373.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/32609373/pexels-photo-32609373.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 7,
@@ -103,7 +103,7 @@
    "description": "Stakanda: biskvit, krem va rezavorlar.\nТрайфл в стаканчике: бисквит, крем и ягоды.",
    "price": 3200000,
    "image": "https://images.pexels.com/photos/19287505/pexels-photo-19287505.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/19287505/pexels-photo-19287505.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/19287505/pexels-photo-19287505.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 8,
@@ -112,7 +112,7 @@
    "description": "Tandirda yopilgan, saryog'li.\nТандырная лепёшка на сливочном масле.",
    "price": 1200000,
    "image": "https://images.pexels.com/photos/20045238/pexels-photo-20045238.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/20045238/pexels-photo-20045238.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/20045238/pexels-photo-20045238.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 9,
@@ -121,7 +121,7 @@
    "description": "Saryog'li, har kuni ertalab yangi.\nКруассан на сливочном масле, свежий каждое утро.",
    "price": 1800000,
    "image": "https://images.pexels.com/photos/6537669/pexels-photo-6537669.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/6537669/pexels-photo-6537669.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/6537669/pexels-photo-6537669.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 10,
@@ -130,7 +130,7 @@
    "description": "Dolchin va qaymoqli krem bilan.\nБулочка с корицей и сливочным кремом.",
    "price": 2200000,
    "image": "https://images.pexels.com/photos/14576632/pexels-photo-14576632.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/14576632/pexels-photo-14576632.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/14576632/pexels-photo-14576632.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 11,
@@ -139,7 +139,7 @@
    "description": "Ekler, makarons va mini-keks sovg'a qutisida.\nЭклеры, макаронс и мини-кексы в подарочной коробке.",
    "price": 15000000,
    "image": "https://images.pexels.com/photos/38377151/pexels-photo-38377151.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/38377151/pexels-photo-38377151.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/38377151/pexels-photo-38377151.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 12,
@@ -148,8 +148,8 @@
    "description": "Mini-tort 0,5 kg, 6 ta ekler va otkritka.\nМини-торт 0,5 кг, 6 эклеров и открытка.",
    "price": 14000000,
    "image": "https://images.pexels.com/photos/30512888/pexels-photo-30512888.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/30512888/pexels-photo-30512888.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/30512888/pexels-photo-30512888.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   }
  ],
- "version": "48f29a8d8c"
+ "version": "8825adce89"
 }

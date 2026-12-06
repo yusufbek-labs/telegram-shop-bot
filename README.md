@@ -1,12 +1,17 @@
 # Shop window (Telegram Mini App)
 
-A static page that shows the bot's catalog as a photo grid: category tabs, search, quantity steppers,
-a cart and Telegram's own main button ("Cart · total", then "Place order"). It follows the user's Telegram
-theme (light or dark) and language, and gives a light vibration on taps.
+A static page that shows the bot's catalog as a photo grid: category tabs, search, a "+" on each photo
+that turns into a counter, a product sheet (pull it down to close), a cart and Telegram's own main button
+("Cart · total", then "Place order"). The page keeps its own colours in every Telegram theme and only
+follows light or dark; it speaks the user's language and gives a light vibration on taps. Headings use
+Cormorant Garamond from Google Fonts, with the system serif as a fallback.
+
+Colours live at the top of `style.css` (`--paper`, `--ink`, `--btn` and the rest, once for light and once
+for dark). To dress the window in a client's brand, change those values.
 
 How an order flows:
 
-1. The bot puts an "🛍 Open the shop" button under the message box (`/start`). It is a keyboard button
+1. The bot puts a "🛍 Browse and order" button under the message box (`/start`). It is a keyboard button
    on purpose: only windows opened that way may send data back to the bot.
 2. The customer fills the cart in the window and taps "Place order". The window sends only product ids
    and quantities (`Telegram.WebApp.sendData`) and closes.

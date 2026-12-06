@@ -5,55 +5,68 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div id="app" aria-busy="true">
-    <header class="top">
+    <header class="masthead">
       <h1 id="shopName" class="shop-name"></h1>
       <label class="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2a1 1 0 0 1-1.4 1.4l-4.2-4.2A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
         <input id="q" type="search" autocomplete="off" enterkeyhint="search">
-        <button id="qClear" class="q-clear" type="button" hidden aria-label="Clear">×</button>
+        <button id="qClear" class="q-clear" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
       </label>
-      <nav id="chips" class="chips"></nav>
     </header>
+    <nav id="tabs" class="tabs"></nav>
 
     <main id="list"></main>
-    <p id="empty" class="empty" hidden></p>
-    <div id="error" class="error" hidden>
+    <div id="empty" class="state" hidden>
+      <p id="emptyText"></p>
+      <button id="emptyReset" class="ghost" type="button"></button>
+    </div>
+    <div id="error" class="state" hidden>
       <p id="errorText"></p>
-      <button id="retry" class="pill" type="button"></button>
+      <button id="retry" class="ghost" type="button"></button>
     </div>
   </div>
 
   <div id="sheetBack" class="backdrop" hidden></div>
-  <section id="sheet" class="sheet" role="dialog" aria-modal="true" hidden>
-    <button class="close" type="button" data-close aria-label="Close">×</button>
-    <div class="sheet-photo"><img id="sheetImg" alt=""></div>
-    <div class="sheet-body">
-      <div id="sheetPrice" class="sheet-price"></div>
-      <h2 id="sheetName" class="sheet-name"></h2>
-      <p id="sheetDesc" class="sheet-desc"></p>
-      <div id="sheetAction" class="sheet-action"></div>
+  <section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName" hidden>
+    <span class="grabber" aria-hidden="true"></span>
+    <button id="sheetClose" class="round close" type="button" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+    <div id="sheetScroll" class="sheet-scroll">
+      <div id="sheetPhoto" class="sheet-photo frame"></div>
+      <div class="sheet-body">
+        <h2 id="sheetName" class="sheet-name"></h2>
+        <p id="sheetPrice" class="sheet-price"></p>
+        <p id="sheetDesc" class="sheet-desc"></p>
+      </div>
     </div>
+    <div id="sheetBar" class="sheet-bar"></div>
   </section>
 
-  <section id="cart" class="cart-page" hidden>
-    <div class="cart-head">
-      <button class="close" type="button" data-close aria-label="Close">×</button>
+  <section id="cart" class="cart" role="dialog" aria-labelledby="cartTitle" hidden>
+    <header class="cart-head">
+      <button id="cartBack" class="round back" type="button" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2 id="cartTitle"></h2>
-      <button id="cartClear" class="link" type="button"></button>
+      <button id="cartClear" class="text-btn" type="button"></button>
+    </header>
+    <ul id="cartLines" class="lines"></ul>
+    <div id="cartSummary" class="summary"><span id="totalLabel"></span><span id="cartTotal" class="sum"></span></div>
+    <p id="cartHint" class="note"></p>
+    <div id="cartEmpty" class="state" hidden>
+      <p id="cartEmptyText"></p>
+      <button id="cartBrowse" class="ghost" type="button" data-close></button>
     </div>
-    <div id="cartLines" class="cart-lines"></div>
-    <div class="cart-total"><span id="totalLabel"></span><b id="cartTotal"></b></div>
-    <p id="cartHint" class="hint"></p>
   </section>
 
-  <div id="toast" class="toast" hidden></div>
-  <div id="fallbackBar" class="fallback-bar" hidden><button id="fallbackBtn" type="button"></button></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="fallbackBar" class="fallback-bar" hidden><button id="fallbackBtn" class="primary" type="button"></button></div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

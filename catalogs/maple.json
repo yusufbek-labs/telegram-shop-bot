@@ -27,7 +27,7 @@
   {
    "id": 3,
    "name": {
-    "en": "Home and Gifts",
+    "en": "Home and gifts",
     "ru": "Дом и подарки",
     "uz": "Uy va sovg'alar"
    }
@@ -41,7 +41,7 @@
    "description": "Light, grassy green tea with a clean finish. Loose leaf.",
    "price": 1250,
    "image": "https://images.pexels.com/photos/4390014/pexels-photo-4390014.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/4390014/pexels-photo-4390014.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/4390014/pexels-photo-4390014.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 2,
@@ -50,7 +50,7 @@
    "description": "Dark, malty black tea with a gentle campfire note.",
    "price": 1400,
    "image": "https://images.pexels.com/photos/17751258/pexels-photo-17751258.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/17751258/pexels-photo-17751258.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/17751258/pexels-photo-17751258.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 3,
@@ -59,7 +59,7 @@
    "description": "Caffeine-free herbal blend, great iced in summer.",
    "price": 1100,
    "image": "https://images.pexels.com/photos/5648017/pexels-photo-5648017.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/5648017/pexels-photo-5648017.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/5648017/pexels-photo-5648017.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 4,
@@ -68,7 +68,7 @@
    "description": "Hand-poured soy wax candle, 40 hours burn time.",
    "price": 1900,
    "image": "https://images.pexels.com/photos/19578034/pexels-photo-19578034.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/19578034/pexels-photo-19578034.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/19578034/pexels-photo-19578034.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 5,
@@ -77,7 +77,7 @@
    "description": "Warm maple and vanilla scent in a reusable glass jar.",
    "price": 2100,
    "image": "https://images.pexels.com/photos/5933684/pexels-photo-5933684.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/5933684/pexels-photo-5933684.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/5933684/pexels-photo-5933684.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 6,
@@ -86,7 +86,7 @@
    "description": "Pocket-size 8-hour candle in a tin, linen scent.",
    "price": 900,
    "image": "https://images.pexels.com/photos/15503326/pexels-photo-15503326.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/15503326/pexels-photo-15503326.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/15503326/pexels-photo-15503326.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 7,
@@ -95,7 +95,7 @@
    "description": "Stoneware mug, 300 ml, dishwasher safe.",
    "price": 1600,
    "image": "https://images.pexels.com/photos/12544793/pexels-photo-12544793.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/12544793/pexels-photo-12544793.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/12544793/pexels-photo-12544793.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 8,
@@ -104,7 +104,7 @@
    "description": "Soft washed linen, 50 x 70 cm.",
    "price": 1350,
    "image": "https://images.pexels.com/photos/4794900/pexels-photo-4794900.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/4794900/pexels-photo-4794900.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/4794900/pexels-photo-4794900.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   },
   {
    "id": 9,
@@ -113,8 +113,8 @@
    "description": "One tea of your choice plus a travel candle, wrapped.",
    "price": 2800,
    "image": "https://images.pexels.com/photos/34876378/pexels-photo-34876378.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=900",
-   "thumb": "https://images.pexels.com/photos/34876378/pexels-photo-34876378.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600&h=450"
+   "thumb": "https://images.pexels.com/photos/34876378/pexels-photo-34876378.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=800"
   }
  ],
- "version": "f95bf566b5"
+ "version": "a95c2b4f51"
 }
