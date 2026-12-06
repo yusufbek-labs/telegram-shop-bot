@@ -17,6 +17,12 @@ TEXTS = {
     "btn_share_phone": "📱 Отправить мой номер",
     "btn_search": "🔎 Поиск",
     "btn_search_again": "🔎 Искать ещё",
+    "btn_categories": "⬅️ Категории",
+    "btn_in_cart": "В корзине: {qty}",
+    "btn_cart_total": "🛒 Корзина ({count}) · {total}",
+    "btn_continue": "⬅️ Продолжить покупки",
+    "search_results": "<b>Поиск: {query}</b>\nНайдено: {count}. Нажмите на товар, чтобы открыть:",
+    "search_more": "Показаны первые {shown}. Уточните запрос, чтобы увидеть остальные.",
     "help": (
         "<b>Как это работает</b>\n"
         "/start - главное меню\n/catalog - каталог товаров\n/search - найти товар\n/cart - корзина\n"
@@ -31,8 +37,6 @@ TEXTS = {
     "catalog_title": "<b>Каталог</b>\nВыберите категорию:",
     "catalog_empty": "Каталог пока пуст. Загляните позже.",
     "category_empty": "В этой категории пока нет товаров.",
-    "category_header": "<b>{category}</b>",
-    "category_footer": "Это всё в категории <b>{category}</b> (показано: {count}).",
     "product_card": "<b>{name}</b>\n{description}\n\n💰 {price}",
     "added_to_cart": "Добавлено в корзину: {name}",
     "product_unavailable": "К сожалению, этот товар больше недоступен.",
@@ -43,9 +47,6 @@ TEXTS = {
     "cart_cleared": "Корзина очищена.",
     "search_prompt": "Что вы ищете? Отправьте название товара или категории.",
     "search_invalid": "Введите для поиска от 2 до 50 символов (или /cancel).",
-    "search_header": "<b>Поиск: {query}</b>\nНайдено: {count}",
-    "search_footer": "Это всё по запросу «{query}» (показано: {count}).",
-    "search_footer_more": "Показаны первые {shown} из {count} по запросу «{query}». Уточните запрос, чтобы увидеть остальные.",
     "search_nothing": "По запросу «{query}» ничего не найдено. Попробуйте более короткое слово или откройте каталог.",
     # --- checkout ---
     "checkout_name": "Оформление (1/4)\nКак вас зовут?",

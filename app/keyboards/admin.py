@@ -9,7 +9,6 @@ from app.callbacks import (
     CategoryEdit,
     CategoryNew,
     EditField,
-    Menu,
     OrderOpen,
     OrderReceipt,
     OrdersFilter,

@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     seed_catalog: str = "default"
     timezone: str = "UTC"
     # Flood protection: updates one user may send per minute (admins are not limited); 0 turns it off.
-    flood_per_minute: int = Field(default=30, ge=0)
+    flood_per_minute: int = Field(default=60, ge=0)
     # Optional log file, rotated at 5 MB (3 old files kept). Empty: log to the console only.
     log_file: str = ""
     log_level: str = "INFO"

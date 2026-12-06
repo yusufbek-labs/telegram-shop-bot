@@ -9,6 +9,7 @@ from aiogram.filters.callback_data import CallbackData
 from pydantic import Field
 
 Id = Annotated[int, Field(ge=0, lt=2**63)]
+Pos = Annotated[int, Field(ge=0, lt=10_000)]  # a product's place inside its category
 
 
 class Menu(CallbackData, prefix="m"):
@@ -20,6 +21,25 @@ class Cat(CallbackData, prefix="c"):
 
 
 class AddToCart(CallbackData, prefix="a"):
+    """The old per-card button; kept so cards already sitting in chats keep working."""
+    product_id: Id
+
+
+class Browse(CallbackData, prefix="b"):
+    """Show the product at `pos` of category `cat` in the one live shop message."""
+    cat: Id
+    pos: Pos = 0
+
+
+class CardAct(CallbackData, prefix="ca"):
+    action: str  # add | inc | dec
+    cat: Id
+    pos: Pos
+    product_id: Id
+
+
+class Item(CallbackData, prefix="i"):
+    """Open one product (from search results) in its category browser."""
     product_id: Id
 
 

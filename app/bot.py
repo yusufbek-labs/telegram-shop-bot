@@ -8,7 +8,7 @@ from aiogram import Bot, Dispatcher, F
 from aiogram.enums import ChatType
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.fsm.storage.memory import MemoryStorage
-from aiogram.types import BotCommand, BotCommandScopeChat, ChatMemberUpdated, ErrorEvent
+from aiogram.types import ChatMemberUpdated, ErrorEvent
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.config import Settings
@@ -60,16 +60,6 @@ def build_dispatcher(settings: Settings, sessionmaker: async_sessionmaker[AsyncS
 
 
 # Customer command menu per Telegram interface language (None = everyone else).
-CUSTOMER_MENU = {
-    None: [("start", "Main menu"), ("catalog", "Browse products"), ("search", "Find a product"),
-           ("cart", "Your cart"), ("language", "Language / Язык / Til"), ("help", "Help")],
-    "ru": [("start", "Главное меню"), ("catalog", "Каталог"), ("search", "Поиск товара"),
-           ("cart", "Корзина"), ("language", "Язык / Language / Til"), ("help", "Помощь")],
-    "uz": [("start", "Asosiy menyu"), ("catalog", "Katalog"), ("search", "Mahsulot qidirish"),
-           ("cart", "Savat"), ("language", "Til / Язык / Language"), ("help", "Yordam")],
-}
-
-
 async def _leave_group(event: ChatMemberUpdated, bot: Bot) -> None:
     """Someone added the bot to a group or channel: leave at once."""
     if event.new_chat_member.status in ("member", "administrator", "restricted"):
@@ -78,26 +68,3 @@ async def _leave_group(event: ChatMemberUpdated, bot: Bot) -> None:
             await bot.leave_chat(event.chat.id)
         except TelegramBadRequest as exc:
             log.warning("could not leave %s: %s", event.chat.id, exc)
-
-
-async def set_commands(bot: Bot, settings: Settings) -> None:
-    """Register the slash-command menus (customers see theirs in their language, admins see more)."""
-    menus = {lang: [BotCommand(command=c, description=d) for c, d in items] for lang, items in CUSTOMER_MENU.items()}
-    customer = menus[None]
-    admin = customer + [
-        BotCommand(command="orders", description="Orders by status"),
-        BotCommand(command="products", description="Manage products"),
-        BotCommand(command="add_product", description="Add a product"),
-        BotCommand(command="edit_product", description="Edit a product"),
-        BotCommand(command="categories", description="Manage categories"),
-        BotCommand(command="stats", description="Orders and revenue"),
-        BotCommand(command="broadcast", description="Message all users"),
-    ]
-    await bot.set_my_commands(customer)
-    for lang in ("ru", "uz"):
-        await bot.set_my_commands(menus[lang], language_code=lang)
-    for admin_id in settings.admin_ids:
-        try:
-            await bot.set_my_commands(admin, scope=BotCommandScopeChat(chat_id=admin_id))
-        except Exception as exc:  # admin has not started the bot yet: chat not found
-            log.info("admin menu for %s not set yet (%s)", admin_id, exc)

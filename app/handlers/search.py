@@ -11,17 +11,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.callbacks import Menu
 from app.config import Settings
-from app.handlers.catalog import MAX_CARDS
-from app.handlers.common import send_product_cards
+from app.handlers.catalog import position_in_category, render_card
 from app.i18n import t
 from app.keyboards import customer as kb
 from app.services.catalog import search_products
+from app.services.money import format_money
 from app.services.validation import clean_query
 from app.states import Search
 
 router = Router(name="search")
 
 TEXT = F.text & ~F.text.startswith("/")
+MAX_RESULTS = 10  # buttons in one results message
 
 
 async def _ask(message: Message, state: FSMContext, lang: str) -> None:
@@ -37,18 +38,21 @@ async def _search(message: Message, query: str, state: FSMContext, lang: str, se
         return
     await state.clear()
     found = await search_products(session, query)
-    shown = found[:MAX_CARDS]
     safe_query = escape(query)
     if not found:
         await message.answer(t(lang, "search_nothing", query=safe_query), reply_markup=kb.after_search(lang))
         return
-    await message.answer(t(lang, "search_header", query=safe_query, count=len(found)))
-    await send_product_cards(message, lang, shown, settings.currency)
+    if len(found) == 1:  # straight to the product
+        product = found[0]
+        pos = await position_in_category(session, product.category_id, product.id, 0)
+        await render_card(message, lang, session, settings, message.from_user.id, product.category_id, pos)
+        return
+    shown = found[:MAX_RESULTS]
+    lines = [f"• {escape(p.name)} — {format_money(p.price_cents, settings.currency)}" for p in shown]
+    text = t(lang, "search_results", query=safe_query, count=len(found)) + "\n\n" + "\n".join(lines)
     if len(found) > len(shown):
-        footer = t(lang, "search_footer_more", query=safe_query, shown=len(shown), count=len(found))
-    else:
-        footer = t(lang, "search_footer", query=safe_query, count=len(shown))
-    await message.answer(footer, reply_markup=kb.after_search(lang))
+        text += "\n\n" + t(lang, "search_more", shown=len(shown))
+    await message.answer(text, reply_markup=kb.search_results(lang, shown, settings.currency))
 
 
 @router.message(Command("search"))

@@ -2,7 +2,7 @@
 import pytest
 from sqlalchemy import select
 
-from app.callbacks import Menu, ProductToggle
+from app.callbacks import Item, Menu, ProductToggle
 from app.db.models import Product
 from app.i18n import EN, RU
 from app.repositories import CatalogRepo
@@ -20,22 +20,26 @@ async def _add_products(harness, *items):
         await s.commit()
 
 
-def _card_names(harness, chat_id=CUSTOMER_ID):
-    return [t.split("\n", 1)[0] for t in harness.texts_to(chat_id) if "💰" in t]
-
-
-async def test_search_command_shows_matching_cards_and_footer(harness):
+async def test_a_single_match_opens_its_product_card_right_away(harness):
     await harness.say(CUSTOMER_ID, "/search green")
-    texts = harness.texts_to(CUSTOMER_ID)
-    assert "Search: green" in texts[0] and "Found 1" in texts[0]
-    assert _card_names(harness) == ["<b>Alpine Green Tea, 100 g</b>"]
-    assert "Alpine Green Tea" in texts[1] and "$12.50" in texts[1]
-    footer = harness.sent_to(CUSTOMER_ID)[-1]
-    assert footer.text == EN["search_footer"].format(query="green", count=1)
-    labels = [b.text for row in footer.reply_markup.inline_keyboard for b in row]
-    assert EN["btn_search_again"] in labels
-    add_button = harness.sent_to(CUSTOMER_ID)[1].reply_markup.inline_keyboard[0][0]
-    assert add_button.text == EN["btn_add"]
+    sent = harness.sent_to(CUSTOMER_ID)
+    assert len(sent) == 1 and type(sent[0]).__name__ == "SendPhoto"
+    assert sent[0].caption.startswith("<b>Alpine Green Tea, 100 g</b>") and "$12.50" in sent[0].caption
+    labels = [b.text for row in sent[0].reply_markup.inline_keyboard for b in row]
+    assert EN["btn_add"] in labels and "1 / 3" in labels
+
+
+async def test_several_matches_come_as_one_message_with_a_button_each(harness):
+    await harness.say(CUSTOMER_ID, "/search candle")
+    sent = harness.sent_to(CUSTOMER_ID)
+    assert len(sent) == 1, "no pile of cards"
+    assert "Search: candle" in sent[0].text and "Found 4" in sent[0].text and "Travel Tin Candle — $9.00" in sent[0].text
+    data = [b.callback_data for row in sent[0].reply_markup.inline_keyboard for b in row]
+    assert Item(product_id=6).pack() in data and Menu(action="search").pack() in data
+    await harness.press(CUSTOMER_ID, Item(product_id=6))  # Travel Tin Candle, third in Candles
+    card = harness.sent_to(CUSTOMER_ID)[-1]
+    assert "Travel Tin Candle" in card.caption
+    assert "3 / 3" in [b.text for row in card.reply_markup.inline_keyboard for b in row]
 
 
 async def test_search_is_case_insensitive_and_needs_every_word(harness):
@@ -52,7 +56,7 @@ async def test_search_matches_cyrillic_names_in_any_case(harness):
     assert "Зелёный чай Алтай" in shown and "Чёрный" not in shown
 
     await harness.say(CUSTOMER_ID, "/search чАй")
-    shown = " ".join(harness.texts_to(CUSTOMER_ID)[3:])
+    shown = " ".join(harness.texts_to(CUSTOMER_ID)[1:])
     assert "Зелёный чай Алтай" in shown and "Чёрный чай с бергамотом" in shown
 
 
@@ -108,18 +112,18 @@ async def test_search_without_arguments_prompts_and_rejects_bad_queries(harness)
     assert "Linen Tea Towel" in " ".join(harness.texts_to(CUSTOMER_ID))
 
 
-async def test_search_caps_the_number_of_cards(harness):
+async def test_search_caps_the_number_of_results(harness):
     await _add_products(harness, *[(3, f"Widget {n}") for n in range(12)])
     await harness.say(CUSTOMER_ID, "/search widget")
-    texts = harness.texts_to(CUSTOMER_ID)
-    assert "Found 12" in texts[0]
-    assert len(_card_names(harness)) == 10
-    assert texts[-1] == EN["search_footer_more"].format(query="widget", shown=10, count=12)
+    reply = harness.sent_to(CUSTOMER_ID)[-1]
+    assert "Found 12" in reply.text and reply.text.endswith(EN["search_more"].format(shown=10))
+    items = [b for row in reply.reply_markup.inline_keyboard for b in row if b.callback_data.startswith("i:")]
+    assert len(items) == 10
 
 
 async def test_search_in_russian(harness):
-    await harness.say(CUSTOMER_ID, "/search linen", lang="ru")
-    assert "Поиск: linen" in harness.texts_to(CUSTOMER_ID)[0]
+    await harness.say(CUSTOMER_ID, "/search tea", lang="ru")
+    assert "Поиск: tea" in harness.texts_to(CUSTOMER_ID)[0]
     await harness.say(CUSTOMER_ID, "/search ничегонет", lang="ru")
     assert harness.texts_to(CUSTOMER_ID)[-1] == RU["search_nothing"].format(query="ничегонет")
 

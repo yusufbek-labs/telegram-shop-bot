@@ -10,7 +10,7 @@ from app.callbacks import AddToCart, CartAct, Confirm, OrderStatusCb, Pay
 from app.config import Settings
 from app.db.models import Order, OrderItem, Product, User, utcnow
 from app.i18n import EN, RU
-from scripts.seed import seed
+from scripts.seed import placeholder_photo, seed
 from tests.conftest import ADMIN_ID, CUSTOMER_ID, Harness
 from tests.test_handlers import _db, _place_order
 from tests.test_receipts import _to_receipt_step
@@ -215,12 +215,16 @@ async def test_demo_seed_gives_every_product_a_public_photo(sessionmaker):
     assert await seed(sessionmaker, demo=True) == 9
     async with sessionmaker() as session:
         products = list(await session.scalars(select(Product)))
-    assert all(p.image_url.startswith("https://placehold.co/") for p in products)
-    assert "Alpine+Green+Tea%2C+100+g" in next(p for p in products if p.name.startswith("Alpine")).image_url
+    assert all(p.image_url.startswith("https://images.pexels.com/") for p in products)
+
+
+def test_placeholder_photo_shows_the_product_name():
+    assert placeholder_photo("Alpine Green Tea, 100 g").endswith("text=Alpine+Green+Tea%2C+100+g")
+    assert "/f3e5d0/7a4a2a/" in placeholder_photo("Medovik", "bakery_uz")
 
 
 async def test_plain_seed_keeps_photos_as_before(sessionmaker):
     await seed(sessionmaker)
     async with sessionmaker() as session:
         products = list(await session.scalars(select(Product)))
-    assert sum(p.image_url is not None for p in products) == 2
+    assert all(p.image_url for p in products)

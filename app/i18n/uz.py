@@ -17,6 +17,12 @@ TEXTS = {
     "btn_share_phone": "📱 Raqamimni yuborish",
     "btn_search": "🔎 Qidirish",
     "btn_search_again": "🔎 Yana qidirish",
+    "btn_categories": "⬅️ Bo'limlar",
+    "btn_in_cart": "Savatda: {qty}",
+    "btn_cart_total": "🛒 Savat ({count}) · {total}",
+    "btn_continue": "⬅️ Xaridni davom ettirish",
+    "search_results": "<b>Qidiruv: {query}</b>\nTopildi: {count}. Ochish uchun mahsulotni bosing:",
+    "search_more": "Birinchi {shown} tasi ko'rsatildi. Qolganini ko'rish uchun so'rovni aniqlashtiring.",
     "help": (
         "<b>Qanday ishlaydi</b>\n"
         "/start - asosiy menyu\n/catalog - mahsulotlarni ko'rish\n/search - mahsulot qidirish\n/cart - savatingiz\n"
@@ -31,8 +37,6 @@ TEXTS = {
     "catalog_title": "<b>Katalog</b>\nKategoriyani tanlang:",
     "catalog_empty": "Hozircha katalog bo'sh. Birozdan keyin qayta kiring.",
     "category_empty": "Bu kategoriyada hozircha mahsulot yo'q.",
-    "category_header": "<b>{category}</b>",
-    "category_footer": "<b>{category}</b> bo'limida hammasi shu ({count} ta).",
     "product_card": "<b>{name}</b>\n{description}\n\n💰 {price}",
     "added_to_cart": "Savatga qo'shildi: {name}",
     "product_unavailable": "Kechirasiz, bu mahsulot endi mavjud emas.",
@@ -43,12 +47,6 @@ TEXTS = {
     "cart_cleared": "Savat tozalandi.",
     "search_prompt": "Nima qidiryapsiz? Mahsulot yoki kategoriya nomini yuboring.",
     "search_invalid": "Qidirish uchun 2 dan 50 tagacha belgi yuboring (yoki /cancel).",
-    "search_header": "<b>Qidiruv: {query}</b>\nTopildi: {count}",
-    "search_footer": "«{query}» bo'yicha hammasi shu ({count} ta).",
-    "search_footer_more": (
-        "«{query}» bo'yicha {count} tadan dastlabki {shown} tasi ko'rsatildi. "
-        "Qolganini ko'rish uchun so'rovni aniqlashtiring."
-    ),
     "search_nothing": "«{query}» bo'yicha hech narsa topilmadi. Qisqaroq so'z bilan urinib ko'ring yoki katalogni oching.",
     # --- checkout ---
     "checkout_name": "Buyurtma (1/4)\nIsmingiz nima?",

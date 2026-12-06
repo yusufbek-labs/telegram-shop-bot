@@ -11,6 +11,7 @@ from app.i18n import EN
 from app.sheets import SheetsSync, create_sheets
 from app.sheets.backend import MENU_HEADER, MENU_TAB, ORDERS_HEADER, ORDERS_TAB, STATUS_COL
 from app.sheets.memory import MemorySheet
+from scripts.seed import pexels
 from tests.conftest import ADMIN_ID, CUSTOMER_ID, Harness
 from tests.test_handlers import _db, _place_order
 from tests.test_receipts import _to_receipt_step
@@ -130,7 +131,7 @@ async def test_empty_menu_tab_is_started_from_the_catalog(sheet_harness, sheets,
     rows = sheet.tabs[MENU_TAB]
     assert rows[0] == MENU_HEADER and len(rows) == 10
     assert rows[1] == ["Tea", "Alpine Green Tea, 100 g", "Light, grassy green tea with a clean finish. Loose leaf.",
-                       12.5, "", "yes"]
+                       12.5, pexels(4390014), "yes"]
 
 
 async def test_menu_sync_adds_updates_and_hides_products(sheet_harness, sheets, sheet):
@@ -198,7 +199,7 @@ async def test_hidden_products_keep_old_orders(sheet_harness, sheets, sheet):
 async def test_empty_photo_cell_keeps_the_existing_photo(sheet_harness, sheets, sheet):
     _menu(sheet, ["Candles", "Pine Forest Candle", "", "19", "", "yes"])
     await sheets.sync_menu(sheet_harness.dp.workflow_data["sessionmaker"])
-    assert (await _products(sheet_harness))["Pine Forest Candle"].image_url.startswith("https://placehold.co")
+    assert (await _products(sheet_harness))["Pine Forest Candle"].image_url.startswith("https://images.pexels.com/")
 
 
 async def test_menu_sync_failure_is_logged_not_raised(sheet_harness, sheets, sheet, caplog):

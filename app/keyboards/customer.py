@@ -1,13 +1,21 @@
 from __future__ import annotations
 
-from aiogram.types import InlineKeyboardMarkup, KeyboardButton, ReplyKeyboardMarkup
+from aiogram.filters.callback_data import CallbackData
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton, ReplyKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from app.callbacks import AddToCart, Cat, CartAct, Confirm, Lang, Menu, Pay
-from app.db.models import Category
+from app.callbacks import Browse, CardAct, Cat, CartAct, Confirm, Item, Lang, Menu, Pay
+from app.db.models import Category, Product
 from app.i18n import t
-from app.services.cart import CartLine
+from app.services.cart import CartLine, CartView
+from app.services.money import Currency, format_money
 from app.services.orders import PAYMENT_METHODS
+
+NOOP = CartAct(action="noop")  # for labels that only show something (counter, quantity)
+
+
+def _btn(text: str, data: CallbackData) -> InlineKeyboardButton:
+    return InlineKeyboardButton(text=text, callback_data=data.pack())
 
 
 def main_menu(lang: str) -> InlineKeyboardMarkup:
@@ -37,10 +45,37 @@ def categories(lang: str, cats: list[Category]) -> InlineKeyboardMarkup:
     return b.as_markup()
 
 
-def product_card_kb(lang: str, product_id: int) -> InlineKeyboardMarkup:
-    b = InlineKeyboardBuilder()
-    b.button(text=t(lang, "btn_add"), callback_data=AddToCart(product_id=product_id))
-    return b.as_markup()
+def product_browser(lang: str, cat_id: int, pos: int, count: int, product_id: int, in_cart: int,
+                    cart: CartView, currency: Currency | str) -> InlineKeyboardMarkup:
+    """The live shop card: flip through the category, change the quantity, see the cart total."""
+    rows = []
+    if count > 1:
+        rows.append([
+            _btn("◀️", Browse(cat=cat_id, pos=(pos - 1) % count)),
+            _btn(f"{pos + 1} / {count}", NOOP),
+            _btn("▶️", Browse(cat=cat_id, pos=(pos + 1) % count)),
+        ])
+    here = dict(cat=cat_id, pos=pos, product_id=product_id)
+    if in_cart:
+        rows.append([
+            _btn("➖", CardAct(action="dec", **here)),
+            _btn(t(lang, "btn_in_cart", qty=in_cart), NOOP),
+            _btn("➕", CardAct(action="inc", **here)),
+        ])
+    else:
+        rows.append([_btn(t(lang, "btn_add"), CardAct(action="add", **here))])
+    if not cart.is_empty:
+        items = sum(line.quantity for line in cart.lines)
+        label = t(lang, "btn_cart_total", count=items, total=format_money(cart.total_cents, currency))
+        rows.append([_btn(label, Menu(action="cart"))])
+    rows.append([_btn(t(lang, "btn_categories"), Menu(action="catalog")), _btn(t(lang, "btn_menu"), Menu(action="home"))])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def search_results(lang: str, products: list[Product], currency: Currency | str) -> InlineKeyboardMarkup:
+    rows = [[_btn(f"{p.name} · {format_money(p.price_cents, currency)}", Item(product_id=p.id))] for p in products]
+    rows.append([_btn(t(lang, "btn_search_again"), Menu(action="search")), _btn(t(lang, "btn_catalog"), Menu(action="catalog"))])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def after_products(lang: str) -> InlineKeyboardMarkup:
@@ -60,7 +95,8 @@ def after_search(lang: str) -> InlineKeyboardMarkup:
     return b.as_markup()
 
 
-def cart(lang: str, lines: list[CartLine]) -> InlineKeyboardMarkup:
+def cart(lang: str, lines: list[CartLine], back: Browse | None = None) -> InlineKeyboardMarkup:
+    """back: the product card the customer came from, for "Continue shopping"."""
     b = InlineKeyboardBuilder()
     for line in lines:
         pid = line.product_id
@@ -75,14 +111,13 @@ def cart(lang: str, lines: list[CartLine]) -> InlineKeyboardMarkup:
             (t(lang, "btn_checkout"), CartAct(action="checkout")),
             (t(lang, "btn_clear"), CartAct(action="clear")),
         ))
-    b.row(*back_to_menu(lang).inline_keyboard[0])
+    shop = _btn(t(lang, "btn_continue"), back) if back else _btn(t(lang, "btn_catalog"), Menu(action="catalog"))
+    b.row(shop, _btn(t(lang, "btn_menu"), Menu(action="home")))
     return b.as_markup()
 
 
 def _buttons(*pairs):
-    from aiogram.types import InlineKeyboardButton
-
-    return [InlineKeyboardButton(text=text, callback_data=cb.pack()) for text, cb in pairs]
+    return [_btn(text, cb) for text, cb in pairs]
 
 
 def phone_request(lang: str) -> ReplyKeyboardMarkup:

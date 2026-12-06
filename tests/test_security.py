@@ -99,7 +99,8 @@ async def _press_raw(h: Harness, uid: int, data: str) -> None:
     await h.dp.feed_raw_update(h.bot, update)
 
 
-@pytest.mark.parametrize("data", ["c:99999999999999999999", "a:-1", "k:inc:184467440737095516160", "oo:1e9"])
+@pytest.mark.parametrize("data", ["c:99999999999999999999", "a:-1", "k:inc:184467440737095516160", "oo:1e9",
+                                  "b:1:10000", "b:1:-1", "ca:add:1:0:-5", "i:1e3"])
 async def test_out_of_range_ids_are_stale_buttons_not_errors(harness, data):
     await _press_raw(harness, CUSTOMER_ID, data)
     assert EN["stale_button"] in harness.alerts()
@@ -219,3 +220,16 @@ async def test_shop_name_with_an_ampersand_is_escaped(settings, seeded):
     h = Harness(settings.model_copy(update={"shop_name": "Tom & Jerry"}), seeded)
     await h.say(CUSTOMER_ID, "/start")
     assert "Tom &amp; Jerry" in h.texts_to(CUSTOMER_ID)[0]
+
+
+# --- command menus
+
+async def test_admin_start_sets_the_admin_menu_and_customer_start_does_not(harness):
+    from aiogram.methods import SetMyCommands
+
+    await harness.say(CUSTOMER_ID, "/start")
+    assert not any(isinstance(c, SetMyCommands) for c in harness.session.calls)
+    await harness.say(ADMIN_ID, "/start")
+    menus = [c for c in harness.session.calls if isinstance(c, SetMyCommands)]
+    assert len(menus) == 1 and menus[0].scope.chat_id == ADMIN_ID
+    assert "stats" in [c.command for c in menus[0].commands]

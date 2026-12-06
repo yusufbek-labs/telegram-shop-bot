@@ -11,7 +11,8 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
 from app import demo
-from app.bot import build_dispatcher, set_commands
+from app.bot import build_dispatcher
+from app.menus import set_commands
 from app.config import get_settings
 from app.db.session import create_engine_and_sessionmaker, init_db
 from app.sheets import create_sheets

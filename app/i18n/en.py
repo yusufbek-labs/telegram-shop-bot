@@ -17,6 +17,12 @@ TEXTS = {
     "btn_share_phone": "📱 Share my number",
     "btn_search": "🔎 Search",
     "btn_search_again": "🔎 Search again",
+    "btn_categories": "⬅️ Categories",
+    "btn_in_cart": "In cart: {qty}",
+    "btn_cart_total": "🛒 Cart ({count}) · {total}",
+    "btn_continue": "⬅️ Continue shopping",
+    "search_results": "<b>Search: {query}</b>\nFound {count}. Tap a product to open it:",
+    "search_more": "Showing the first {shown}. Narrow the search to see the rest.",
     "help": (
         "<b>How it works</b>\n"
         "/start - main menu\n/catalog - browse products\n/search - find a product\n/cart - your cart\n"
@@ -31,8 +37,6 @@ TEXTS = {
     "catalog_title": "<b>Catalog</b>\nChoose a category:",
     "catalog_empty": "The catalog is empty for now. Please check back soon.",
     "category_empty": "No products in this category yet.",
-    "category_header": "<b>{category}</b>",
-    "category_footer": "That is all in <b>{category}</b> ({count} shown).",
     "product_card": "<b>{name}</b>\n{description}\n\n💰 {price}",
     "added_to_cart": "Added to cart: {name}",
     "product_unavailable": "Sorry, this product is no longer available.",
@@ -43,9 +47,6 @@ TEXTS = {
     "cart_cleared": "Cart cleared.",
     "search_prompt": "What are you looking for? Send a product name or a category.",
     "search_invalid": "Please send 2 to 50 characters to search for (or /cancel).",
-    "search_header": "<b>Search: {query}</b>\nFound {count}:",
-    "search_footer": "That is everything for «{query}» ({count} shown).",
-    "search_footer_more": "Showing the first {shown} of {count} for «{query}». Narrow the search to see the rest.",
     "search_nothing": "Nothing found for «{query}». Try a shorter word or browse the catalog.",
     # --- checkout ---
     "checkout_name": "Checkout (1/4)\nWhat is your name?",

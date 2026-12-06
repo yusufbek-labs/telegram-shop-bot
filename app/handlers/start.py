@@ -14,7 +14,8 @@ from app.config import Settings
 from app.i18n import LANGS, t
 from app.keyboards import customer as kb
 from app.repositories import OrderRepo, UserRepo
-from app.handlers.common import show
+from app.handlers.common import show, swap
+from app.menus import set_admin_menu
 from app.formatting import status_label
 from app.services.money import format_money
 
@@ -28,6 +29,8 @@ def _help(lang: str, is_admin_user: bool) -> str:
 @router.message(Command("start", "menu"))
 async def cmd_start(message: Message, state: FSMContext, lang: str, settings: Settings) -> None:
     await state.clear()
+    if message.from_user.id in settings.admin_ids:
+        await set_admin_menu(message.bot, message.from_user.id)
     welcome = t(lang, "welcome", shop=escape(settings.shop_name))
     if settings.demo_mode:
         welcome += f"\n\n{t(lang, 'demo_note')}"
@@ -66,21 +69,22 @@ async def set_language(cb: CallbackQuery, callback_data: Lang, session: AsyncSes
 async def menu_action(cb: CallbackQuery, callback_data: Menu, state: FSMContext, lang: str,
                       session: AsyncSession, settings: Settings) -> None:
     action = callback_data.action
+    await cb.answer()
     if action == "home":
         await state.clear()
-        await show(cb, f"{t(lang, 'welcome', shop=escape(settings.shop_name))}\n\n{t(lang, 'menu_title')}:", kb.main_menu(lang))
+        await swap(cb, f"{t(lang, 'welcome', shop=escape(settings.shop_name))}\n\n{t(lang, 'menu_title')}:", kb.main_menu(lang))
     elif action == "help":
-        await show(cb, _help(lang, cb.from_user.id in settings.admin_ids), kb.back_to_menu(lang))
+        await swap(cb, _help(lang, cb.from_user.id in settings.admin_ids), kb.back_to_menu(lang))
     elif action == "language":
-        await show(cb, t(lang, "language_prompt"), kb.languages())
+        await swap(cb, t(lang, "language_prompt"), kb.languages())
     else:  # orders
         orders = await OrderRepo(session).list(user_id=cb.from_user.id, limit=10)
         if not orders:
-            await show(cb, t(lang, "my_orders_empty"), kb.back_to_menu(lang))
+            await swap(cb, t(lang, "my_orders_empty"), kb.back_to_menu(lang))
             return
         lines = [
             t(lang, "order_line", id=o.id, status=status_label(lang, o.status),
               total=format_money(o.total_cents, settings.currency))
             for o in orders
         ]
-        await show(cb, t(lang, "my_orders_title") + "\n\n" + "\n".join(lines), kb.back_to_menu(lang))
+        await swap(cb, t(lang, "my_orders_title") + "\n\n" + "\n".join(lines), kb.back_to_menu(lang))

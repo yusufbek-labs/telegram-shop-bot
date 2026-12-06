@@ -2,22 +2,21 @@
 from __future__ import annotations
 
 import logging
+from contextlib import suppress
 
 from aiogram import Bot
 from aiogram.exceptions import TelegramAPIError, TelegramBadRequest
 from aiogram.filters import BaseFilter
-from aiogram.types import CallbackQuery, InlineKeyboardMarkup, Message, TelegramObject
+from aiogram.types import CallbackQuery, InlineKeyboardMarkup, InputMediaPhoto, Message, TelegramObject
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
-from app.db.models import Order, Product
-from app.formatting import order_card, product_card
+from app.db.models import Order
+from app.formatting import order_card
 from app.i18n import t
 from app.keyboards import admin as admin_kb
-from app.keyboards import customer as customer_kb
 from app.repositories import UserRepo
 from app.services.permissions import is_admin
-from app.services.money import Currency
 
 log = logging.getLogger(__name__)
 
@@ -55,17 +54,63 @@ async def show(event: Message | CallbackQuery, text: str, markup: InlineKeyboard
         await event.answer()
 
 
-async def send_product_cards(target: Message, lang: str, products: list[Product], symbol: Currency | str) -> None:
-    for p in products:
-        text = product_card(lang, p, symbol)
-        markup = customer_kb.product_card_kb(lang, p.id)
-        if p.image_url:
-            try:
-                await target.answer_photo(p.image_url, caption=text, reply_markup=markup)
-                continue
-            except TelegramBadRequest:
-                log.warning("bad image url for product %s, falling back to text", p.id)
-        await target.answer(text, reply_markup=markup)
+# Photo URL -> Telegram file_id. Once Telegram has fetched a photo, the next card reuses its copy
+# instead of downloading the URL again, so flipping through the catalog stays quick.
+_photo_ids: dict[str, str] = {}
+PHOTO_CACHE_MAX = 2000
+
+
+def _photo(source: str) -> str:
+    return _photo_ids.get(source, source)
+
+
+def _remember_photo(source: str, sent: object) -> None:
+    if isinstance(sent, Message) and sent.photo and source not in _photo_ids:
+        if len(_photo_ids) >= PHOTO_CACHE_MAX:
+            _photo_ids.clear()
+        _photo_ids[source] = sent.photo[-1].file_id
+
+
+async def _send_new(bot: Bot, chat_id: int, text: str, markup: InlineKeyboardMarkup | None,
+                    photo: str | None) -> None:
+    if photo:
+        try:
+            _remember_photo(photo, await bot.send_photo(chat_id, _photo(photo), caption=text, reply_markup=markup))
+            return
+        except TelegramBadRequest as exc:
+            log.warning("cannot send photo %s (%s), showing text instead", photo, exc)
+    await bot.send_message(chat_id, text, reply_markup=markup)
+
+
+async def swap(event: Message | CallbackQuery, text: str, markup: InlineKeyboardMarkup | None = None,
+               photo: str | None = None) -> None:
+    """Customer navigation: one live shop message instead of a growing pile.
+
+    A button press edits its own message in place when the kind stays the same (photo -> photo,
+    text -> text). When it changes, the new message is sent and the old one deleted. A typed command
+    gets a new message. Does not answer the callback: the caller does, with or without a toast.
+    """
+    if isinstance(event, Message):
+        await _send_new(event.bot, event.chat.id, text, markup, photo)
+        return
+    msg = event.message
+    if isinstance(msg, Message):
+        try:
+            if photo and msg.photo:
+                sent = await msg.edit_media(InputMediaPhoto(media=_photo(photo), caption=text), reply_markup=markup)
+                _remember_photo(photo, sent)
+                return
+            if not photo and msg.text is not None:
+                await msg.edit_text(text, reply_markup=markup)
+                return
+        except TelegramBadRequest as exc:
+            if "not modified" in str(exc):
+                return
+            log.info("cannot edit message in place (%s), sending a new one", exc)
+    await _send_new(event.bot, event.from_user.id, text, markup, photo)
+    if isinstance(msg, Message):
+        with suppress(TelegramAPIError):  # older than 48 hours: Telegram keeps it, nothing to do
+            await msg.delete()
 
 
 async def send_receipt(bot: Bot, chat_id: int, order: Order, caption: str,

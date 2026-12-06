@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.callbacks import (
     AddToCart,
+    Browse,
     AdminNav,
     Cat,
     CartAct,
@@ -264,6 +265,7 @@ async def test_add_product_with_an_uploaded_photo(harness):
     assert created.image_url == "AgACcandle"
 
     await harness.press(CUSTOMER_ID, Cat(id=2))
+    await harness.press(CUSTOMER_ID, Browse(cat=2, pos=3))  # ◀️ from the first card: the newest, last one
     card = [c for c in harness.sent_to(CUSTOMER_ID) if type(c).__name__ == "SendPhoto" and "Beeswax" in c.caption]
     assert card and card[0].photo == "AgACcandle"
 

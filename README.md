@@ -195,7 +195,7 @@ Set in `.env` (copy `.env.example`):
 | `PAYMENT_DETAILS` | (empty) | Bank details shown for bank transfer, `\n` for a line break. Empty hides the option |
 | `LOG_LEVEL` | `INFO` | Python logging level |
 | `LOG_FILE` | (empty) | Log to this file instead of the console, rotated at 5 MB with 3 old files kept |
-| `FLOOD_PER_MINUTE` | `30` | Updates one user may send per minute before the bot ignores them (admins are not limited); `0` turns it off |
+| `FLOOD_PER_MINUTE` | `60` | Updates one user may send per minute before the bot ignores them (admins are not limited); `0` turns it off |
 | `BROADCAST_RATE` | `20` | Broadcast messages per second, capped at 30 |
 | `GOOGLE_SHEET_ID` | (empty) | Id of the Google Sheet for the optional integration, see above |
 | `GOOGLE_SERVICE_ACCOUNT_FILE` | (empty) | Path to the service account JSON key. Both settings must be set to turn Sheets on |

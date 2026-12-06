@@ -10,7 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.callbacks import CartAct, Menu
 from app.config import Settings
 from app.formatting import cart_text
-from app.handlers.common import show
+from app.handlers.catalog import last_card
+from app.handlers.common import swap
 from app.i18n import t
 from app.keyboards import customer as kb
 from app.services.cart import CartService
@@ -19,9 +20,10 @@ router = Router(name="cart")
 
 
 async def render_cart(event: Message | CallbackQuery, lang: str, session: AsyncSession, settings: Settings,
-                      user_id: int, answer: bool = True) -> None:
+                      user_id: int) -> None:
     view = await CartService(session).view(user_id)
-    await show(event, cart_text(lang, view, settings.currency), kb.cart(lang, view.lines), answer=answer)
+    markup = kb.cart(lang, view.lines, back=last_card(user_id))
+    await swap(event, cart_text(lang, view, settings.currency), markup)
 
 
 @router.message(Command("cart"))
@@ -32,6 +34,7 @@ async def cmd_cart(message: Message, state: FSMContext, lang: str, session: Asyn
 
 @router.callback_query(Menu.filter(F.action == "cart"))
 async def open_cart(cb: CallbackQuery, lang: str, session: AsyncSession, settings: Settings) -> None:
+    await cb.answer()
     await render_cart(cb, lang, session, settings, cb.from_user.id)
 
 
@@ -49,9 +52,10 @@ async def cart_action(cb: CallbackQuery, callback_data: CartAct, lang: str, sess
     elif callback_data.action == "clear":
         await svc.clear(uid)
         await cb.answer(t(lang, "cart_cleared"))
-        await render_cart(cb, lang, session, settings, uid, answer=False)
+        await render_cart(cb, lang, session, settings, uid)
         return
     else:
         await cb.answer()
         return
+    await cb.answer()
     await render_cart(cb, lang, session, settings, uid)
